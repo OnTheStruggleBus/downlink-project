@@ -6,5 +6,9 @@ Session notes frame decisions before an ADR is proposed. A session records known
 | --- | --- | --- |
 | [001 — Station runtime and authority](001-station-runtime.md) | Station write path and first seam vertical slice | Direction chosen; ADR proposed |
 | [002 — Program-feed continuity](002-feed-continuity.md) | Restart hold, worker lifetime, and recovery | Open |
+| [003 — Architecture scope and dependency order](003-roadmap-scoping.md) | Four-wire integration dependencies and sponsor decisions | Scoping input |
+| [004 — Adversarial seam recovery and HD proof boundaries](004-adversarial-seam-recovery.md) | PAT/PMT experiment, four-wire evidence, HD continuity and receiver paths | Proposed correction |
+| [005 — Oob merged proposals and Downlink issue disposition](005-oob-merged-proposals.md) | Exact-revision Oob merge comparison and remaining seam choices | Open cross-repo decision |
+| [006 — Accepted Oob SD seam and remaining evidence](006-accepted-sd-seam.md) | Accepted sentinel design versus unverified wire and HD proposals | SD design accepted on Oob; bench pending |
 
-Candidate later topics, in dependency order: schedule model and revision semantics; library/ingest and codec normalization; program-feed timing and Master Control; sideband publication across HTTPS, file-drop, and FTP; station Console and graphics. These are session topics, **not assignments of ADR-001 through ADR-005**. The ADR sequence will follow actual decisions.
+The [roadmap](../../roadmap.md) and [period research](../../research/2001-station-operations.md) now prioritize media readiness, timebase, Master Control, stream building, and the monitored uplink handoff within the one-channel design. Candidate later topics include wider source-format ingest, sideband publication across HTTPS, file-drop, and FTP, station Console, graphics, and multi-channel scheduling. These are session topics, **not assignments of ADR-001 through ADR-005**. The ADR sequence will follow actual decisions.

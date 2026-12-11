@@ -6,3 +6,6 @@ description = "Downlink Master Control placeholder"
 
 [lib]
 path = "src/lib.rs"
+
+[dependencies]
+dl-dac = { path = "../dl-dac" }

@@ -1,12 +1,14 @@
 # Station-side seam contract
 
-This is Downlink's first cross-repo commitment, derived from Oob's proposed [ADR-006](https://github.com/OnTheStruggleBus/oob-system/blob/adr/batch-downlink-dcii-scope-correction/docs/ADR-006%20%E2%80%94%20Downlink%20Seam%20and%20Station%20Headend%20Split.md) and `docs/architecture/downlink-seam.md` in that Oob branch (read 2026-12-10). Changes to either side require explicit contract reconciliation. Downlink's internal architecture remains open.
+This is Downlink's first cross-repo commitment, reconciled to Oob's [accepted ADR-006](https://github.com/OnTheStruggleBus/oob-system/pull/177) and accepted PAT-without-PMT seam note at Oob `dev` revision `ff8bcfc348460ff82645f9113dacf54235e3aad6` (2026-12-11). This is an accepted **SD-only design**, not a capture-backed interoperability verdict or a Downlink G0 disposition. Changes to either side require explicit contract reconciliation. Downlink's internal architecture remains open.
 
 ## 1. Program feed: Downlink → Oob
 
 Downlink emits UDP/GigE MPEG-2 Transport Stream with 188-byte packets and one PID set per virtual channel. Input TS carries PAT, video and audio PES packetized in elementary PIDs, and PCR in TS adaptation fields on the configured PCR PID. It omits PMT, CAT, and SI. Oob's `oob-mux` composes the PAT/PMT/CAT/SI of its downstream output. Downlink drives PCR; SEM may reclock downstream while software QAM honors it directly.
 
 The Oob binding names `virtual_channel_id`, `multicast_group`, `multicast_port`, `video_pid`, ordered `audio_pids`, `pcr_pid`, `transport_shape=ts_pat_plus_elementary_pids`, `codec_profile=mpeg2_mp_ml_480i`, `audio_codec_profile=ac3_192_384|mp2`, and optional `scte35_pid`. Oob validates MPEG-2 MP@ML 480i and AC-3 192–384 kbps or MP2 at ingest and audits starts, stops, and rejections. Downlink should emit conforming material; Oob remains the ingest authority. A TS/PID/PCR/codec capture is required before claiming interoperability.
+
+The accepted Oob seam note specifies one input PAT entry whose `program_number` maps to the binding's `virtual_channel_id`; its `program_map_PID` is a **no-payload sentinel**, pinned by Marshal to default `0x1FF9`, with no input PMT. The sentinel cannot collide with video, audio, PCR, or optional SCTE-35 PIDs. The note specifies PAT repetition within 100 ms and PCR interval within 40 ms, with Oob ingest defaults `startup_grace_ms=5000` and `steady_state_pat_window_ms=1000`. The exact type/range mapping from Downlink virtual-channel identifiers to the 16-bit PAT program number still needs a field-level check. Oob [bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) has no capture yet, and the accepted note's complete-PAT+PMT negative fixture has an unresolved rejection-rule inconsistency; [session 006](sessions/006-accepted-sd-seam.md) tracks it.
 
 ## 2. Library metadata: Downlink → Oob
 
@@ -24,4 +26,4 @@ Downlink pulls JSON/HTTPS `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` 
 
 ## Ownership and evidence
 
-Downlink owns station configuration, library, schedule, program-feed production, and station Console work. Oob owns plant configuration, PSI/SI, modulator adapter, codec acceptance, interactive guides and Prevue renderer. Neither calls a write endpoint in the other repo. The initial evidence targets are program-feed TS dump plus metadata, JSON/HTTPS pull transcript, file-drop/rsync transcript, and passive anonymous FTP transcript. All four are pending at bootstrap.
+Downlink owns station configuration, library, schedule, program-feed production, and station Console work. Oob owns plant configuration, PSI/SI, modulator adapter, codec acceptance, interactive guides and Prevue renderer. Neither calls a write endpoint in the other repo. Evidence planning covers four logical contracts: program-feed TS inspection, library and listings through each of JSON/HTTPS, file-drop/rsync and passive FTP, and the reverse lineup/VCM/brand-skin HTTPS mirror. All wire captures remain pending.

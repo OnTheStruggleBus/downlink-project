@@ -18,3 +18,4 @@
     - [003 — Architecture scope and dependency order](architecture/sessions/003-roadmap-scoping.md)
     - [004 — Adversarial seam recovery and HD proof boundaries](architecture/sessions/004-adversarial-seam-recovery.md)
     - [005 — Oob merged proposals and Downlink issue disposition](architecture/sessions/005-oob-merged-proposals.md)
+    - [006 — Accepted Oob SD seam and remaining evidence](architecture/sessions/006-accepted-sd-seam.md)

@@ -2,7 +2,7 @@
 
 - **State:** [GitHub Project board](https://github.com/users/OnTheStruggleBus/projects/5); all items are Todo with the Readiness field below
 - **Date:** 2026-12-11
-- **Source:** [PO roadmap](roadmap.md), architect sessions [003](architecture/sessions/003-roadmap-scoping.md) and [004](architecture/sessions/004-adversarial-seam-recovery.md), [2001 station operations research](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
+- **Source:** [PO roadmap](roadmap.md), architect sessions [003](architecture/sessions/003-roadmap-scoping.md), [004](architecture/sessions/004-adversarial-seam-recovery.md), and [006](architecture/sessions/006-accepted-sd-seam.md), [2001 station operations research](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
 - **Gate:** G0 remains open. No item below implies gate passage or ADR acceptance.
 
 Claim an item by recording the responsible role, exact Downlink revision, and any Oob revision used in its work record. Follow the acceptance criteria in the linked roadmap item. `dl-scrum` tracks claims and blockers; `dl-pm` checks gate and dependency fit. QA and architect review against exact revisions.
@@ -19,7 +19,7 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 | Ready for design | [MCR-1 — Master Control events](https://github.com/OnTheStruggleBus/downlink-project/issues/15) | `dl-architect` | Sponsor sets minimum operating scope |
 | Ready for design | [UP-1 — Logical uplink handoff](https://github.com/OnTheStruggleBus/downlink-project/issues/17) | `dl-architect` | Sponsor sets uplink fidelity; no physical RF implied |
 | Ready for design | [MIR-1 — Oob lineup mirror](https://github.com/OnTheStruggleBus/downlink-project/issues/10) | `dl-architect` | Client behavior held on sponsor outage policy |
-| Ready for bench planning | [FEED-1 — PAT/PMT shape comparison](https://github.com/OnTheStruggleBus/downlink-project/issues/5) | `dl-dev-rf` | Plan independent fixtures A/C; observed verdict held on Oob [bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) and Oob gate fit |
+| Ready for bench planning | [FEED-1 — Accepted SD sentinel feed verification](https://github.com/OnTheStruggleBus/downlink-project/issues/5) | `dl-dev-rf` | Positive `0x1FF9` no-PMT fixture and complete-TS negative control; observed verdict and negative rejection-rule fix held on Oob [#175](https://github.com/OnTheStruggleBus/oob-system/issues/175) |
 | Design dependency | [STR-1 — Timed TS builder](https://github.com/OnTheStruggleBus/downlink-project/issues/19) | `dl-architect`, `dl-dev-rf` | TIME-1 and FEED-1 verdict before stream-shape freeze |
 | Design dependency | [FEED-2 — Worker protocol](https://github.com/OnTheStruggleBus/downlink-project/issues/11) | `dl-architect` | TIME-1 and MCR-1; sponsor outage and ADR-001 disposition before build |
 | Design dependency | [PUB-1 — Sideband layouts](https://github.com/OnTheStruggleBus/downlink-project/issues/9) | `dl-architect` | ST-1; joint Oob contract review |
@@ -39,4 +39,4 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 
 Move a row only when its dependency and evidence state changes. Marshal or an authorized collaborator alone dispositions a gate. The GitHub Project's Readiness field mirrors this queue.
 
-Oob [HD issue #174](https://github.com/OnTheStruggleBus/oob-system/issues/174) and [input-shape bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) are on the [Oob-CHE board](https://github.com/users/OnTheStruggleBus/projects/3), in Backlog with evidence needed. [Oob PR #176](https://github.com/OnTheStruggleBus/oob-system/pull/176) merged proposed docs; [session 005](architecture/sessions/005-oob-merged-proposals.md) records why no Downlink issue is closed by that merge. Oob's own gate and ADR rules govern its work.
+Oob [HD issue #174](https://github.com/OnTheStruggleBus/oob-system/issues/174) and [input-shape bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) remain evidence work. [Oob PR #177](https://github.com/OnTheStruggleBus/oob-system/pull/177) accepted the SD-only ADR-006 and sentinel seam note; [session 006](architecture/sessions/006-accepted-sd-seam.md) records why the capture and HD issues remain open. Oob's own gate and ADR rules govern its work.

@@ -2,8 +2,8 @@
 
 - **State:** Scoping draft for Marshal; no gate disposition or new feature authorization implied
 - **Date:** 2026-12-11
-- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect sessions 003](architecture/sessions/003-roadmap-scoping.md), [004](architecture/sessions/004-adversarial-seam-recovery.md), and [005](architecture/sessions/005-oob-merged-proposals.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
-- **Source revisions:** Initial scoping: Downlink `431081016aef77b7f5621ef12b2a613aae749fbd`, Oob `cdaa0a1f9f4ccde7b188f79fc046ddc58c358f92` (proposed ADR-006). Oob's merged docs at `09c835818f05ce1b67f3cc2e56261628167238ee` are reconciled in session 005; no input-shape or HD acceptance followed from the merge.
+- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect sessions 003](architecture/sessions/003-roadmap-scoping.md), [004](architecture/sessions/004-adversarial-seam-recovery.md), [005](architecture/sessions/005-oob-merged-proposals.md), and [006](architecture/sessions/006-accepted-sd-seam.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
+- **Source revisions:** Initial scoping: Downlink `431081016aef77b7f5621ef12b2a613aae749fbd`, Oob `cdaa0a1f9f4ccde7b188f79fc046ddc58c358f92` (proposed ADR-006). Session 005 reconciled Oob `09c835818f05ce1b67f3cc2e56261628167238ee`. Session 006 reconciles Oob `ff8bcfc348460ff82645f9113dacf54235e3aad6`, where the SD-only ADR-006 and sentinel seam note were accepted; HD and receiver policies remain proposed.
 
 ## Authorized outcome and planning limit
 
@@ -19,7 +19,7 @@ The first proposed product slice is **one channel, one self-authored item, one s
 | Station model | One schedule/library authority and versioned, consistent publication contract | ST-1, ST-2 design | Sponsor chooses revision and storage semantics; architect reviews cross-repo shape |
 | Media and timebase | A clip is inspected and staged before it can be scheduled; UTC, source timecode, frame position, and PCR/PTS/DTS have explicit conversions | MEDIA-1, TIME-1, then MEDIA-2 | Sponsor selects first source format; architect reviews timebase contract |
 | Master Control and output | A one-channel air event can be cued, taken, logged, and monitored at the program-output handoff | MCR-1, UP-1 | Sponsor selects minimum Master Control and uplink fidelity; no physical RF implied |
-| One-channel bench | Independent fixtures compare the current PAT-without-PMT input with a complete PAT+PMT TS and record Oob ingest verdicts | FEED-1 bench | Stop builder work that assumes the current input shape if it rejects; jointly amend the seam before adopting any alternative |
+| One-channel bench | Independent fixtures verify the accepted SD no-PMT sentinel (`0x1FF9`) and a complete PAT+PMT negative control against Oob ingest | FEED-1 bench | Stop builder work if the accepted fixture rejects; resolve the negative-control rejection rule in Oob #175 before claiming conformance |
 | Stream construction and continuity | Stream clocks/PIDs/pacing are designed; control restarts while the worker emits a timed active item or staged fallback | STR-1, FEED-2 design, then FEED-3 build | TIME-1 and MCR-1 before stream/worker design; ADR-001 disposition and outage/alarm policy before build |
 | Sidebands | The same library/listings revision is read through HTTPS, rsync, and passive FTP | PUB-1 design, then PUB-2 build | Joint Oob agreement on manifests, blob references, and atomic reads |
 | Integrated evidence | QA traces one station revision through all four logical wires and each selected sideband transport | INT-1 | MIR-1 plus TS and library/listings evidence required; never infer Oob or box acceptance from local tests |
@@ -45,7 +45,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### G0-1 — Reconcile and pin the four-wire contract
 
 - **Owner / handoff:** `dl-architect` → `dl-qa`, `dl-pm`; **ready for design work now**.
-- **Done when:** A review note names both repository SHAs, compares each of the four flows and ownership rules field by field, records any discrepancy or explicitly records none, and links a proposed contract amendment for every discrepancy. Oob ADR-006 status is recorded as proposed or its observed current status. No acceptance claim is made.
+- **Done when:** A review note names both repository SHAs, compares each of the four flows and ownership rules field by field, records any discrepancy or explicitly records none, and links a proposed contract amendment for every discrepancy. It records Oob ADR-006 and the SD seam note as accepted at `ff8bcfc348460ff82645f9113dacf54235e3aad6`, with ADR-014/015 still proposed. No wire acceptance claim is made.
 
 ### G0-2 — Prepare the reproducible G0 evidence packet
 
@@ -130,12 +130,12 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### QAM-1 — Specify separate DCT and standalone clear-QAM receiver proofs
 
 - **Owner / handoff:** `dl-architect` with Oob counterpart → `dl-po`, `dl-qa`; **design dependency on SEAM-HD-1 and Oob output ownership**.
-- **Done when:** A design note distinguishes the **current proposed** PMT-free Downlink input and any jointly amended contribution shape from Oob's complete receiver-facing TS. It names service/table/descriptor and codec expectations; separates an early-HD DCT path dependent on Oob lineup/VCM/provisioning from a standalone in-the-clear scan/manual-tune path; and records named receivers, isolated 64/256-QAM output modes, measured capacity/overhead and PCR/buffer bounds, separate capture recipes, and failure cases. Oob owns modulator/RF and downstream PSI/SI; no receiver compatibility is claimed without its own observed verdict.
+- **Done when:** A design note distinguishes the **accepted SD** PMT-free Downlink input and any jointly amended contribution shape from Oob's complete receiver-facing TS. It names service/table/descriptor and codec expectations; separates an early-HD DCT path dependent on Oob lineup/VCM/provisioning from a standalone in-the-clear scan/manual-tune path; and records named receivers, isolated 64/256-QAM output modes, measured capacity/overhead and PCR/buffer bounds, separate capture recipes, and failure cases. Oob owns modulator/RF and downstream PSI/SI; no receiver compatibility is claimed without its own observed verdict.
 
 ### STR-1 — Define the timed MPEG-2 TS builder
 
 - **Owner / handoff:** `dl-architect` with `dl-dev-rf` → `dl-dev-core`, `dl-qa`; **design ready after TIME-1 and FEED-1 verdict**.
-- **Done when:** A design note assigns ownership of encoding/normalization, PES timestamps, 188-byte TS packetization, the jointly reviewed PAT/PMT input shape, PID and continuity counters, adaptation-field PCR, pacing, source switches, and measured clock tolerances. It names an independent capture/inspection method. A rejected PAT-without-PMT fixture blocks any builder design that assumes `ts_pat_plus_elementary_pids` until both seams are amended.
+- **Done when:** A design note assigns ownership of encoding/normalization, PES timestamps, 188-byte TS packetization, the accepted SD PAT sentinel (`0x1FF9`)/no-PMT input shape, PID and continuity counters, adaptation-field PCR, pacing, source switches, and measured clock tolerances. It names an independent capture/inspection method. A rejected sentinel fixture blocks any builder design that assumes `ts_pat_plus_elementary_pids` until both seams are amended.
 
 ### UP-1 — Define the monitored logical uplink handoff
 
@@ -147,10 +147,10 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 - **Owner / handoff:** `dl-architect` design → `dl-dev-core` client → `dl-qa`; **design ready, client held on outage policy**.
 - **Done when:** The client reads `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` without a write call; validates the channel mapping and observed revision; records a reproducible unavailable/stale response case; and follows the sponsor's documented loss-of-mirror behavior. A transcript and exact Oob revision accompany any interoperability claim.
 
-### FEED-1 — Fail-fast PAT/PMT input-shape experiment
+### FEED-1 — Verify the accepted SD sentinel feed shape
 
 - **Owner / handoff:** `dl-dev-rf` with Oob counterpart → `dl-qa`, `dl-architect`; **bench planning ready; observed verdict held on a named Oob ingest parser/bench and Oob PM gate fit; experiment before production stream-shape freeze**.
-- **Done when:** A generator independent of the Downlink production builder produces self-authored SD 480i MPEG-2/AC-3 or MP2 elementary streams with recorded version/hash. Two fixtures share the same PES/PCR: current **C** (PAT reference, no PMT) and complete **A** (PAT+PMT). An independent analyzer inspects framing, PAT/PMT, PIDs, PES, continuity, PCR/PTS and codecs. Isolated Oob ingest logs separate accept/reject and downstream table verdicts for each fixture at exact revisions. If C rejects, builder work assuming the current shape stops; if A or another shape is preferred, both repos review an explicit amendment before production code claims interoperability. See [architect session 004](architecture/sessions/004-adversarial-seam-recovery.md).
+- **Done when:** A generator independent of the Downlink production builder produces self-authored SD 480i MPEG-2/AC-3 or MP2 elementary streams with recorded version/hash. Two fixtures share the same PES/PCR: positive **C** (PAT reference to unused `0x1FF9` sentinel, no PMT) and negative **A** (complete PAT+PMT). An independent analyzer inspects framing, PAT/PMT, PIDs, PES, continuity, PCR/PTS and codecs. Isolated Oob ingest logs separate accept/reject and downstream table verdicts for each fixture at exact revisions. The written Oob rejection rule for A must be reconciled in [#175](https://github.com/OnTheStruggleBus/oob-system/issues/175). If C rejects, builder work assuming the accepted shape stops; any alternative requires an explicit amendment. See [session 006](architecture/sessions/006-accepted-sd-seam.md).
 
 ### FEED-2 — Specify worker plan, fallback, and recovery protocol
 
@@ -186,4 +186,4 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 5. **HD and receiver order:** Architect recommends a self-authored 1080i 30000/1001-frame/s fixture first, then a separate 720p 60000/1001-frame/s fixture, with profile-stable fallback. Select the first early-HD DCT model and standalone clear-QAM receiver for separate isolated verdicts. HD implementation depends on joint Oob seam revision, not on a presumed capability of the current SD binding.
 6. **Retired gear and EAS:** Select the first retired source/encoder device and later EAS model to inventory. The station-program versus cable-wide EAS split is selected; device protocols and test authorization remain open.
 
-The PAT/PMT feasibility, HD ingest profile, receiver-facing clear-QAM mode, and transport filenames/blob syntax need joint Oob bench or contract review. Architect recommends a complete PAT+PMT contribution TS for joint review, but the current PMT-free binding remains in force until both sides amend it. Return any material seam change to Marshal. Console UI, physical uplink, EAS hardware attachment, and multi-channel scheduling remain separate from the first SD capture.
+The accepted SD sentinel shape still needs a captured Oob verdict, and its negative fixture rule and 16-bit PAT program-number mapping need reconciliation. HD ingest profile, receiver-facing clear-QAM mode, and transport filenames/blob syntax need joint Oob bench or contract review. A complete PAT+PMT contribution TS would require both sides to amend the accepted SD seam. Return any material seam change to Marshal. Console UI, physical uplink, EAS hardware attachment, and multi-channel scheduling remain separate from the first SD capture.

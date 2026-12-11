@@ -11,9 +11,9 @@ Downlink owns the authoritative station schedule and library, publishes three si
 
 ## Proposed decision
 
-Use one modular authoritative station process for station writes, schedule/library state, revision publication, and playout decisions. Keep its internal modules and crate boundaries open until interfaces are designed. Run a minimal program-feed continuity worker with an independent lifetime from the control process. The worker may continue the last committed playout plan during a control restart, but it is not a second station write authority and must not accept operator edits or mutate the schedule.
+Use one modular authoritative station process for station writes, schedule/library state, revision publication, and playout decisions. Keep its internal modules and crate boundaries open until interfaces are designed. Run a minimal program-feed continuity worker with an independent lifetime from the control process. The worker continues the active item through a control restart and, if that item ends before control returns, plays a designated, pre-staged fallback loop. It is not a second station write authority and must not accept operator edits or mutate the schedule.
 
-The control process will publish a versioned, atomic playout plan to the worker. On restart it will reconcile the worker's active plan and stream state before replacing them. The plan format, worker lease, end-of-item behavior, and recovery handshake are deferred to [session 002](architecture/sessions/002-feed-continuity.md). The worker must maintain a valid timed TS output while holding the feed; literal replay of an old packet dump is not the intended contract.
+The control process will publish a versioned, atomic playout plan to the worker, including the fallback asset reference and readiness state. On restart it will reconcile the worker's active plan and stream state before replacing them. The plan format, worker lease, and recovery handshake remain open in [session 002](architecture/sessions/002-feed-continuity.md). The worker must maintain a valid timed TS output while holding the feed; literal replay of an old packet dump is not the intended contract.
 
 ## Alternatives
 
@@ -31,4 +31,4 @@ Session choices are recorded in [session 001](architecture/sessions/001-station-
 
 ## Open questions
 
-How long may the worker hold a plan without control contact? What happens at the end of the active item? How are clock and PCR continuity preserved across item changes and worker restarts? What atomic publication and acknowledgement format binds a plan revision to schedule/library revisions? These are the subject of session 002.
+How long may the worker hold a plan without control contact? How are clock and PCR continuity preserved across the switch to fallback and worker restarts? What atomic publication and acknowledgement format binds a plan revision to schedule/library revisions? These are the subject of session 002.

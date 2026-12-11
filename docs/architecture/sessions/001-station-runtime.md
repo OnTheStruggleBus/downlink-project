@@ -51,7 +51,7 @@ This is a proposed architecture slice, not an approved feature plan. The first c
 ## Session choices
 
 1. **Authoritative runtime:** Option A, one modular station process. Selected by the user in this chat; files may still be fixtures and exports.
-2. **Control restart:** hold the last program feed. Selected by the user in this chat. The feed sender must outlive a restart of the authoritative control process and maintain a valid timed stream. The exact end-of-item behavior and recovery handoff are open.
+2. **Control restart:** hold the last program feed. Selected by the user in this chat. The feed sender must outlive a restart of the authoritative control process and maintain a valid timed stream. Session 002 selected a designated fallback loop when the active item ends; the recovery handoff remains open.
 
 ## Next artifact
 

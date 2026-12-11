@@ -22,6 +22,92 @@ pub enum PlanError {
     FallbackIsItem,
 }
 
+/// User-facing base for a channel's candidate active and fallback items.
+/// Genre is descriptive metadata, not a fixed taxonomy or feed profile.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ChannelPlanTemplate {
+    name: String,
+    genre: String,
+    default_item: ItemId,
+    default_fallback: ItemId,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TemplateError {
+    EmptyName,
+    EmptyGenre,
+    SameDefaultItems,
+}
+
+/// Overrides belong to one channel instance and do not mutate the template.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ChannelPlanOverrides {
+    pub item: Option<ItemId>,
+    pub fallback: Option<ItemId>,
+}
+
+impl ChannelPlanTemplate {
+    pub fn new(
+        name: impl Into<String>,
+        genre: impl Into<String>,
+        default_item: ItemId,
+        default_fallback: ItemId,
+    ) -> Result<Self, TemplateError> {
+        let name = name.into();
+        let genre = genre.into();
+        if name.trim().is_empty() {
+            return Err(TemplateError::EmptyName);
+        }
+        if genre.trim().is_empty() {
+            return Err(TemplateError::EmptyGenre);
+        }
+        if default_item == default_fallback {
+            return Err(TemplateError::SameDefaultItems);
+        }
+        Ok(Self {
+            name,
+            genre,
+            default_item,
+            default_fallback,
+        })
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    pub fn genre(&self) -> &str {
+        &self.genre
+    }
+
+    /// Materializes one channel's candidate using defaults or local overrides.
+    /// The caller supplies readiness for the selected assets; no media is staged here.
+    pub fn instantiate(
+        &self,
+        channel: ChannelId,
+        revision: Revision,
+        station: StationRevisions,
+        overrides: ChannelPlanOverrides,
+        item_readiness: MediaReadiness,
+        fallback_readiness: MediaReadiness,
+    ) -> Result<PlayoutPlan, PlanError> {
+        PlayoutPlan::new(
+            channel,
+            revision,
+            station,
+            (
+                overrides.item.unwrap_or_else(|| self.default_item.clone()),
+                item_readiness,
+            ),
+            (
+                overrides
+                    .fallback
+                    .unwrap_or_else(|| self.default_fallback.clone()),
+                fallback_readiness,
+            ),
+        )
+    }
+}
+
 impl PlayoutPlan {
     /// Builds a candidate for a channel only after both assets are staged.
     /// This does not commit or acknowledge the plan in a worker.
@@ -237,5 +323,106 @@ mod tests {
             StationPlayoutPlans::new([ChannelId::new("other").unwrap()], [first.clone()]),
             Err(StationPlanError::UnexpectedPlan(first.channel().clone()))
         );
+    }
+
+    #[test]
+    fn template_defaults_and_overrides_are_independent_per_channel() {
+        let station = candidate(MediaReadiness::Staged, MediaReadiness::Staged)
+            .unwrap()
+            .station();
+        let template = ChannelPlanTemplate::new(
+            "Mystery evening",
+            "Mystery",
+            ItemId::new("mystery-pilot").unwrap(),
+            ItemId::new("mystery-loop").unwrap(),
+        )
+        .unwrap();
+        let first = template
+            .instantiate(
+                ChannelId::new("mystery-1").unwrap(),
+                Revision::new(1).unwrap(),
+                station,
+                ChannelPlanOverrides::default(),
+                MediaReadiness::Staged,
+                MediaReadiness::Staged,
+            )
+            .unwrap();
+        let second = template
+            .instantiate(
+                ChannelId::new("mystery-2").unwrap(),
+                Revision::new(1).unwrap(),
+                station,
+                ChannelPlanOverrides {
+                    item: Some(ItemId::new("local-premiere").unwrap()),
+                    fallback: None,
+                },
+                MediaReadiness::Staged,
+                MediaReadiness::Staged,
+            )
+            .unwrap();
+        assert_eq!(first.item().as_str(), "mystery-pilot");
+        assert_eq!(second.item().as_str(), "local-premiere");
+        assert_eq!(second.fallback().as_str(), "mystery-loop");
+        assert_eq!(template.genre(), "Mystery");
+        assert_eq!(
+            StationPlayoutPlans::new(
+                [first.channel().clone(), second.channel().clone()],
+                [first, second]
+            )
+            .unwrap()
+            .channels()
+            .count(),
+            2
+        );
+    }
+
+    #[test]
+    fn template_validates_metadata_and_instantiated_readiness() {
+        let item = ItemId::new("item").unwrap();
+        assert_eq!(
+            ChannelPlanTemplate::new(" ", "Reality", item.clone(), ItemId::new("loop").unwrap()),
+            Err(TemplateError::EmptyName)
+        );
+        assert_eq!(
+            ChannelPlanTemplate::new("Cartoons", " ", item.clone(), ItemId::new("loop").unwrap()),
+            Err(TemplateError::EmptyGenre)
+        );
+        assert_eq!(
+            ChannelPlanTemplate::new("Cartoons", "Cartoons", item.clone(), item),
+            Err(TemplateError::SameDefaultItems)
+        );
+        let template = ChannelPlanTemplate::new(
+            "Cartoons",
+            "Cartoons",
+            ItemId::new("episode").unwrap(),
+            ItemId::new("loop").unwrap(),
+        )
+        .unwrap();
+        let station = candidate(MediaReadiness::Staged, MediaReadiness::Staged)
+            .unwrap()
+            .station();
+        assert_eq!(
+            template.instantiate(
+                ChannelId::new("kids").unwrap(),
+                Revision::new(1).unwrap(),
+                station,
+                ChannelPlanOverrides::default(),
+                MediaReadiness::Pending,
+                MediaReadiness::Staged
+            ),
+            Err(PlanError::ItemNotStaged)
+        );
+        let custom = template.instantiate(
+            ChannelId::new("kids").unwrap(),
+            Revision::new(1).unwrap(),
+            station,
+            ChannelPlanOverrides {
+                item: Some(ItemId::new("loop").unwrap()),
+                fallback: None,
+            },
+            MediaReadiness::Staged,
+            MediaReadiness::Staged,
+        );
+        assert_eq!(custom, Err(PlanError::FallbackIsItem));
     }
 }

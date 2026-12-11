@@ -32,7 +32,7 @@ pub struct StationRevisions {
 }
 
 /// A station-local identifier; no Oob channel or PAT mapping is implied.
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct ChannelId(String);
 
 impl ChannelId {

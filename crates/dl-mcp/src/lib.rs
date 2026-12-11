@@ -1,8 +1,9 @@
-//! Provisional Master Control events and an in-process playout-plan value.
+//! Provisional Master Control events and in-process playout-plan values.
 //!
 //! No worker transport, clock, TS builder, or as-run persistence is defined.
 
 use dl_dac::{ChannelId, ItemId, MediaReadiness, Revision, StationRevisions};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Local revision of a proposed playout plan, separate from station revisions.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -22,7 +23,7 @@ pub enum PlanError {
 }
 
 impl PlayoutPlan {
-    /// Builds a candidate for one channel only after both assets are staged.
+    /// Builds a candidate for a channel only after both assets are staged.
     /// This does not commit or acknowledge the plan in a worker.
     pub fn new(
         channel: ChannelId,
@@ -63,6 +64,67 @@ impl PlayoutPlan {
     }
     pub fn fallback(&self) -> &ItemId {
         &self.fallback
+    }
+}
+
+/// A complete set of candidate plans for the station's configured channels.
+/// Each plan is still independent; this value does not start or synchronize feeds.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StationPlayoutPlans {
+    plans: BTreeMap<ChannelId, PlayoutPlan>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StationPlanError {
+    NoConfiguredChannels,
+    DuplicateConfiguredChannel(ChannelId),
+    DuplicatePlan(ChannelId),
+    UnexpectedPlan(ChannelId),
+    MissingPlan(ChannelId),
+}
+
+impl StationPlayoutPlans {
+    /// Checks that every configured station channel has exactly one candidate.
+    /// The configured roster is supplied locally; its Oob mapping is still open.
+    pub fn new(
+        configured_channels: impl IntoIterator<Item = ChannelId>,
+        plans: impl IntoIterator<Item = PlayoutPlan>,
+    ) -> Result<Self, StationPlanError> {
+        let mut configured = BTreeSet::new();
+        for channel in configured_channels {
+            if !configured.insert(channel.clone()) {
+                return Err(StationPlanError::DuplicateConfiguredChannel(channel));
+            }
+        }
+        if configured.is_empty() {
+            return Err(StationPlanError::NoConfiguredChannels);
+        }
+
+        let mut by_channel = BTreeMap::new();
+        for plan in plans {
+            let channel = plan.channel.clone();
+            if !configured.contains(&channel) {
+                return Err(StationPlanError::UnexpectedPlan(channel));
+            }
+            if by_channel.insert(channel.clone(), plan).is_some() {
+                return Err(StationPlanError::DuplicatePlan(channel));
+            }
+        }
+        if let Some(missing) = configured
+            .into_iter()
+            .find(|id| !by_channel.contains_key(id))
+        {
+            return Err(StationPlanError::MissingPlan(missing));
+        }
+        Ok(Self { plans: by_channel })
+    }
+
+    pub fn get(&self, channel: &ChannelId) -> Option<&PlayoutPlan> {
+        self.plans.get(channel)
+    }
+
+    pub fn channels(&self) -> impl Iterator<Item = &ChannelId> {
+        self.plans.keys()
     }
 }
 
@@ -128,6 +190,52 @@ mod tests {
                 (plan.item, MediaReadiness::Staged)
             ),
             Err(PlanError::FallbackIsItem)
+        );
+    }
+
+    #[test]
+    fn station_requires_one_plan_for_each_configured_channel() {
+        let first = candidate(MediaReadiness::Staged, MediaReadiness::Staged).unwrap();
+        let second_channel = ChannelId::new("channel-2").unwrap();
+        let second = PlayoutPlan::new(
+            second_channel.clone(),
+            Revision::new(1).unwrap(),
+            first.station(),
+            (ItemId::new("program-2").unwrap(), MediaReadiness::Staged),
+            (ItemId::new("fallback-2").unwrap(), MediaReadiness::Staged),
+        )
+        .unwrap();
+        let roster = [first.channel().clone(), second_channel.clone()];
+        let plans = StationPlayoutPlans::new(roster.clone(), [first.clone(), second]).unwrap();
+        assert_eq!(plans.channels().count(), 2);
+        assert_eq!(
+            plans.get(&second_channel).unwrap().item().as_str(),
+            "program-2"
+        );
+        assert_eq!(
+            StationPlayoutPlans::new(roster.clone(), [first.clone()]),
+            Err(StationPlanError::MissingPlan(second_channel))
+        );
+        assert_eq!(
+            StationPlayoutPlans::new(roster.clone(), [first.clone(), first.clone()]),
+            Err(StationPlanError::DuplicatePlan(first.channel().clone()))
+        );
+        assert_eq!(
+            StationPlayoutPlans::new(
+                [first.channel().clone(), first.channel().clone()],
+                [first.clone()]
+            ),
+            Err(StationPlanError::DuplicateConfiguredChannel(
+                first.channel().clone()
+            ))
+        );
+        assert_eq!(
+            StationPlayoutPlans::new([], [first.clone()]),
+            Err(StationPlanError::NoConfiguredChannels)
+        );
+        assert_eq!(
+            StationPlayoutPlans::new([ChannelId::new("other").unwrap()], [first.clone()]),
+            Err(StationPlanError::UnexpectedPlan(first.channel().clone()))
         );
     }
 }

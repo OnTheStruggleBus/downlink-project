@@ -1,9 +1,9 @@
 # Session 001 — Station runtime and authority
 
-- **State:** Open for architecture discussion
+- **State:** Runtime direction chosen; follow-up design open
 - **Started:** 2026-12-10
 - **Sources:** Downlink [ADR-000](../../ADR-000-bootstrap.md) and [seam contract](../seam-contract.md); Oob proposed ADR-006 and `docs/architecture/downlink-seam.md` in `adr/batch-downlink-dcii-scope-correction`, as read for bootstrap
-- **Outcome so far:** boundary inventory and options only; no internal architecture accepted
+- **Outcome so far:** one modular authoritative station process, with the last program feed held through its control restart, selected in this chat. [Proposed ADR-001](../../ADR-001-station-runtime.md) records the design consequence; implementation details remain open.
 
 ## Goal
 
@@ -22,7 +22,7 @@ The three bootstrap crates are placeholders. `dl-mux` currently names schedule D
 
 ## Runtime shape to decide
 
-**Option A — modular station process for the first slice (working recommendation).** One deployable owns the station write path and transaction boundary. Separate Rust modules or crates handle schedule, library, publication, and playout. The program-feed sender can run as a supervised worker in that deployment. This gives a clear source of truth and simple local revision publication, but an ingest or playout fault may affect the control process unless isolated carefully.
+**Option A — modular station process for the first slice (selected).** One deployable owns the station write path and transaction boundary. Separate Rust modules or crates handle schedule, library, publication, and playout planning. A minimal feed-continuity worker must have an independent lifetime from the control process so a control restart does not end the active feed. This gives a clear source of truth and simple local revision publication; the worker needs a precise handoff and recovery protocol.
 
 **Option B — separate station services from the start.** Split control, schedule, library, publisher, and Master Control into deployables. This isolates failures and allows independent scaling, but requires distributed revision coordination, service discovery, and more operational work before the first wire capture.
 
@@ -48,11 +48,11 @@ This is a proposed architecture slice, not an approved feature plan. The first c
 - **Offline behavior:** define whether station playout continues when Oob's lineup mirror is unavailable, and which last-seen revision, if any, may be used. The mirror remains read-only.
 - **FTP and file-drop layout:** exact filenames, atomic publication mechanism, and blob-reference syntax remain open in the Oob seam note. Capture a representative transfer before freezing them.
 
-## Questions for Marshal
+## Session choices
 
-1. For the first working station slice, should the authoritative runtime be **A: one modular station process** (recommended), **B: separate services**, or **C: file-first generation**? A can still use files for fixtures and exports.
-2. What must remain on air through a station control-process restart: the last program feed, a slate, or nothing? This sets the first fault boundary and the Master Control recovery contract.
+1. **Authoritative runtime:** Option A, one modular station process. Selected by the user in this chat; files may still be fixtures and exports.
+2. **Control restart:** hold the last program feed. Selected by the user in this chat. The feed sender must outlive a restart of the authoritative control process and maintain a valid timed stream. The exact end-of-item behavior and recovery handoff are open.
 
 ## Next artifact
 
-After those choices, propose Downlink's first numbered ADR for the chosen runtime and authority model. Keep the seam feasibility questions as explicit conditions and attach capture evidence before promoting any wire claim to verified.
+Resolve the worker's lease, restart handoff, and end-of-item behavior in [session 002](002-feed-continuity.md). Keep seam feasibility questions as explicit conditions and attach capture evidence before promoting any wire claim to verified.

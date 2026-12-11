@@ -4,6 +4,7 @@ Session notes frame decisions before an ADR is proposed. A session records known
 
 | Session | Focus | State |
 | --- | --- | --- |
-| [001 — Station runtime and authority](001-station-runtime.md) | Station write path, scheduling, component boundaries, and first seam vertical slice | Open |
+| [001 — Station runtime and authority](001-station-runtime.md) | Station write path and first seam vertical slice | Direction chosen; ADR proposed |
+| [002 — Program-feed continuity](002-feed-continuity.md) | Restart hold, worker lifetime, and recovery | Open |
 
 Candidate later topics, in dependency order: schedule model and revision semantics; library/ingest and codec normalization; program-feed timing and Master Control; sideband publication across HTTPS, file-drop, and FTP; station Console and graphics. These are session topics, **not assignments of ADR-001 through ADR-005**. The ADR sequence will follow actual decisions.

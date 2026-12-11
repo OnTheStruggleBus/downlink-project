@@ -1,0 +1,8 @@
+[package]
+name = "dl-dac"
+version = "0.0.0"
+edition = "2021"
+description = "Downlink station control-plane placeholder"
+
+[lib]
+path = "src/lib.rs"

@@ -1,0 +1,8 @@
+[package]
+name = "dl-mux"
+version = "0.0.0"
+edition = "2021"
+description = "Downlink schedule DB and sideband wire assembler placeholder"
+
+[lib]
+path = "src/lib.rs"

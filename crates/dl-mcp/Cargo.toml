@@ -1,0 +1,8 @@
+[package]
+name = "dl-mcp"
+version = "0.0.0"
+edition = "2021"
+description = "Downlink Master Control placeholder"
+
+[lib]
+path = "src/lib.rs"

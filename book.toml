@@ -1,0 +1,8 @@
+[book]
+title = "Downlink — station documentation"
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "target/book"
+create-missing = false

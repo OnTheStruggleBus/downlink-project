@@ -5,6 +5,7 @@
 - [ADR-001 — Station runtime and feed continuity (proposed)](ADR-001-station-runtime.md)
 - [Roadmap — PO scoping draft](roadmap.md)
 - [Work board — scoping draft](board.md)
+- [PM gate and dependency fit — adversarial handoff](pm-gate-fit.md)
 - [Research](research/README.md)
   - [2001 station operations, media, timing, and uplink](research/2001-station-operations.md)
   - [2001–2005 HD and retired hardware](research/2001-2005-hd-hardware.md)
@@ -15,3 +16,4 @@
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)
     - [002 — Program-feed continuity](architecture/sessions/002-feed-continuity.md)
     - [003 — Architecture scope and dependency order](architecture/sessions/003-roadmap-scoping.md)
+    - [004 — Adversarial seam recovery and HD proof boundaries](architecture/sessions/004-adversarial-seam-recovery.md)

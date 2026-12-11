@@ -2,7 +2,7 @@
 
 - **State:** Scoping draft for Marshal; no gate disposition or new feature authorization implied
 - **Date:** 2026-12-11
-- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect session 003](architecture/sessions/003-roadmap-scoping.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
+- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect sessions 003](architecture/sessions/003-roadmap-scoping.md) and [004](architecture/sessions/004-adversarial-seam-recovery.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
 - **Source revisions:** Downlink `431081016aef77b7f5621ef12b2a613aae749fbd`; Oob `cdaa0a1f9f4ccde7b188f79fc046ddc58c358f92` (proposed ADR-006)
 
 ## Authorized outcome and planning limit
@@ -15,26 +15,28 @@ The first proposed product slice is **one channel, one self-authored item, one s
 
 | Stage | Observable outcome | Work that can proceed | Hold before dependent build |
 | --- | --- | --- | --- |
-| G0 preparation | Review packet links the reconciled seam, build checks, and four reproducible capture recipes | G0-1, G0-2 | Marshal or authorized collaborator alone dispositions G0 |
+| G0 preparation | Review packet links the reconciled seam, build checks, and a recipe for each of the four logical wires, including each library/listings transport and the reverse mirror | G0-1, G0-2 | Marshal or authorized collaborator alone dispositions G0 |
 | Station model | One schedule/library authority and versioned, consistent publication contract | ST-1, ST-2 design | Sponsor chooses revision and storage semantics; architect reviews cross-repo shape |
 | Media and timebase | A clip is inspected and staged before it can be scheduled; UTC, source timecode, frame position, and PCR/PTS/DTS have explicit conversions | MEDIA-1, TIME-1, then MEDIA-2 | Sponsor selects first source format; architect reviews timebase contract |
 | Master Control and output | A one-channel air event can be cued, taken, logged, and monitored at the program-output handoff | MCR-1, UP-1 | Sponsor selects minimum Master Control and uplink fidelity; no physical RF implied |
-| One-channel bench | A self-authored fixture yields an inspected TS and a separately recorded Oob ingest verdict | FEED-1 bench | PAT-without-PMT behavior is measured with Oob; amend the seam if needed |
+| One-channel bench | Independent fixtures compare the current PAT-without-PMT input with a complete PAT+PMT TS and record Oob ingest verdicts | FEED-1 bench | Stop builder work that assumes the current input shape if it rejects; jointly amend the seam before adopting any alternative |
 | Stream construction and continuity | Stream clocks/PIDs/pacing are designed; control restarts while the worker emits a timed active item or staged fallback | STR-1, FEED-2 design, then FEED-3 build | TIME-1 and MCR-1 before stream/worker design; ADR-001 disposition and outage/alarm policy before build |
 | Sidebands | The same library/listings revision is read through HTTPS, rsync, and passive FTP | PUB-1 design, then PUB-2 build | Joint Oob agreement on manifests, blob references, and atomic reads |
-| Integrated evidence | QA can reproduce the four captures and identify the Oob response at exact revisions | INT-1 | Never infer Oob or box acceptance from local tests |
-| SD/HD profile extension | Joint Downlink/Oob profile matrix and binding revision permit explicit HD acceptance or rejection | HD-1, SEAM-HD-1, Oob counterpart | Existing Oob SD-only pin remains until joint contract review |
+| Integrated evidence | QA traces one station revision through all four logical wires and each selected sideband transport | INT-1 | MIR-1 plus TS and library/listings evidence required; never infer Oob or box acceptance from local tests |
+| SD/HD profile extension | Joint Downlink/Oob profile matrix and binding revision permit explicit HD acceptance or rejection | HD-1, SEAM-HD-1, HD-2, HD-3, Oob counterpart | Existing Oob SD-only pin remains until joint contract review; separate 1080i and 720p verdicts |
 | Retired hardware and clear QAM | Named adapters and isolated receiver paths have model-specific fixtures and verdicts | HW-1, HW-2, QAM-1, Oob counterpart | No generic hardware or receiver acceptance claim; Oob owns QAM/RF |
 
 Later gate names, entry criteria, and dates remain open for a Downlink PM proposal and sponsor decision. The ordering above is a dependency plan, not a gate sequence.
 
 ## Research-led priority change
 
-The [period research](research/2001-station-operations.md) makes media readiness, Master Control event state, frame/timecode semantics, stream construction, and the monitored output handoff part of the **first-slice design**, ahead of broad sideband or Console work. MEDIA-1, TIME-1, MCR-1, and UP-1 can be claimed for design now; STR-1 follows TIME-1. MEDIA-2 is the first media implementation task and is held on MEDIA-1 and the source-format decision. FEED-3 must consume the timebase, stream, Master Control, and uplink contracts; its existing capture criteria remain mandatory. The first slice still uses self-authored media and the isolated lab path.
+The [period research](research/2001-station-operations.md) makes media readiness, Master Control event state, frame/timecode semantics, stream construction, and the monitored output handoff part of the **first-slice design**, ahead of broad sideband or Console work. MEDIA-1, TIME-1, MCR-1, and UP-1 can be claimed for design now; STR-1 follows TIME-1 and the FEED-1 verdict. MEDIA-2 is the first media implementation task and is held on MEDIA-1 and the source-format decision. FEED-3 must consume the timebase, stream, Master Control, and uplink contracts; its existing capture criteria remain mandatory. The first slice still uses self-authored media and the isolated lab path.
 
 The requested **later program-interruption capability** adds a break-in design track after the first one-channel Master Control model. MCR-2 defines graphics/audio priority, triggering, and clean return to program; MCR-3 is a held lab implementation using neutral self-authored content. EAS-1 separately researches a named hardware adapter and the Downlink/Oob ownership boundary. These items do not authorize real EAS signals, hardware attachment, or cable-wide alerting in the first slice.
 
 **SD and HD are both product targets.** The first capture continues against the current SD 480i seam; HD design and media readiness proceed in parallel. HD feed implementation waits for a jointly reviewed versioned Oob ingest profile. Early HD DCT and standalone clear-QAM receiver tests require separate downstream captures. Optional retired gear attaches through named source/control or output adapters, each with its own timing and fault profile. The [research note](research/2001-2005-hd-hardware.md) and [seam proposal](architecture/hd-hardware-seam-proposal.md) state the evidence and boundary.
+
+The [adversarial recovery session](architecture/sessions/004-adversarial-seam-recovery.md) makes FEED-1 a **fail-fast experiment** before a production stream shape is frozen. It also distinguishes four logical wires from four capture families: library and listings each need their three selected transport verdicts, and the read-only Oob lineup mirror needs its own transcript. The first HD proof is proposed as profile-stable 1080i, with a separate 720p proof. Oob's DCT and standalone clear-QAM verdicts remain independent outcomes.
 
 ## Board-ready work
 
@@ -48,7 +50,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### G0-2 — Prepare the reproducible G0 evidence packet
 
 - **Owner / handoff:** `dl-qa` with `dl-dev-rf` for TS recipe and `dl-dev-core` for transport recipes → `dl-pm`; **ready now**.
-- **Done when:** The packet contains outputs of `cargo fmt --check`, `cargo check --workspace`, and `cargo test --workspace`; a self-authored fixture manifest; commands and expected inspection fields for TS/PID/PCR/codec, JSON/HTTPS, rsync, and passive anonymous FTP; and the intended `lab/captures/` layout. Missing captures are marked pending, not passing. No signal is routed outside the isolated lab path.
+- **Done when:** The packet contains outputs of `cargo fmt --check`, `cargo check --workspace`, and `cargo test --workspace`; a self-authored fixture manifest; and a contract-by-transport matrix with commands and expected inspection fields for program TS/PID/PCR/codec, **library and listings separately** through JSON/HTTPS, rsync, and passive anonymous FTP, and read-only `GET /lineup`, `/vcm`, and `/brand-skin/slot` including stale/unavailable responses. It names the intended `lab/captures/` layout. Missing captures are marked pending, not passing. No signal is routed outside the isolated lab path.
 
 ### ST-1 — Decide station identifiers and publication revisions
 
@@ -73,7 +75,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### TIME-1 — Define station timebase and timecode conversions
 
 - **Owner / handoff:** `dl-architect` → `dl-dev-core`, `dl-dev-rf`, `dl-qa`; **design ready**.
-- **Done when:** A design note distinguishes UTC schedule instants, source timecode labels/rate/drop-frame mode, exact frame counts, and MPEG PCR/PTS/DTS; specifies conversion/rounding, in/out points, day rollover, timestamp wrap, restart and fallback discontinuity policy; and gives independent expected-value examples for 30000/1001-frame/s 480i material.
+- **Done when:** A design note distinguishes UTC schedule instants, source timecode labels/rate/drop-frame mode, exact frame counts and fields, and MPEG PCR/PTS/DTS; specifies conversion/rounding, in/out points, day rollover, timestamp wrap, restart and fallback discontinuity policy; and gives independent expected-value examples for 30000/1001-frame/s 480i and 1080i and 60000/1001-frame/s 720p. It defines integer timestamp accumulation for fractional ticks and makes field order explicit.
 
 ### MCR-1 — Define the one-channel Master Control event model
 
@@ -98,37 +100,42 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### HD-1 — Define SD/HD media and transport profiles
 
 - **Owner / handoff:** `dl-architect` with `dl-expert` → `dl-po`, Oob architect, `dl-dev-rf`; **ready for design**.
-- **Done when:** A profile matrix records the current 480i SD pin and proposed 1080i/720p MPEG-2 HD profiles, exact frame rates, field order, aspect/colorimetry, audio and caption handling, source timecode conversion, derivative QC, TS clocks/PIDs, bitrate limits, and unsupported-profile rejection. The first self-authored HD fixture and receiver model are nominated. The matrix distinguishes proposals from measured facts.
+- **Done when:** A profile matrix records the current 480i SD pin and proposed 1080i/720p MPEG-2 HD profiles, exact frame rates, field order, aspect/colorimetry, audio and caption handling, source timecode conversion, derivative QC, TS clocks/PIDs, unsupported-profile rejection, and program-rate limits. It separates Downlink contribution rate from Oob's receiver-facing carrier budget, including audio, tables, stuffing and guard margin. The first self-authored 1080i fixture and separate DCT/standalone receiver candidates are nominated. The matrix distinguishes proposals from measured facts.
 
 ### SEAM-HD-1 — Reconcile versioned HD ingest with Oob
 
 - **Owner / handoff:** `dl-architect` with Oob counterpart → sponsor review, `dl-dev-rf`, `dl-qa`; **design dependency on HD-1 and FEED-1**.
-- **Done when:** Both repositories have a reviewed field-level amendment to the current SD-only binding, covering profile identity/capability, HD accept/reject, transitions, downstream table ownership, and captures. The exact Oob and Downlink revisions are named. No HD implementation claims acceptance before an Oob ingest verdict and receiver-facing inspection.
+- **Done when:** Both repositories have a reviewed field-level amendment to the current SD-only binding, covering the FEED-1 input-shape verdict, profile identity/capability, HD accept/reject, transitions, downstream table ownership, contribution/output rate budgets and capture recipes. The exact Oob and Downlink revisions are named. No HD implementation claims acceptance before an Oob ingest verdict; receiver-facing acceptance is a separate Oob verdict.
 
-### HD-2 — Build and capture an HD station program feed
+### HD-2 — Build and capture a profile-stable 1080i station program feed
 
-- **Owner / handoff:** `dl-dev-core` for media staging and `dl-dev-rf` for TS output → `dl-qa`, Oob ingest counterpart; **build hold on HD-1, SEAM-HD-1, MEDIA-1, TIME-1, STR-1, and a self-authored fixture**.
-- **Done when:** A selected 1080i or 720p asset passes media QC and stages as an HD derivative; the emitted 188-byte TS has inspected PES/codec, PIDs, continuity, PCR/PTS, pacing and source-switch behavior; Oob's ingest verdict is recorded at named revisions. A subsequent second-format fixture closes the two-profile target. Receiver-facing DCT and clear-QAM verdicts are separate Oob evidence.
+- **Owner / handoff:** `dl-dev-core` for media staging and `dl-dev-rf` for TS output → `dl-qa`, Oob ingest counterpart; **build hold on HD-1, SEAM-HD-1, MEDIA-2, TIME-1, STR-1, FEED-2, FEED-3, sponsor confirmation of the first HD fixture, and that self-authored fixture**.
+- **Done when:** A self-authored 1080i 30000/1001-frame/s asset passes media QC and stages with a fallback in the **same accepted video/audio profile**; a plan that silently switches to SD or 720p is rejected. The emitted 188-byte TS has inspected PES/codec, PIDs, continuity, PCR/PTS, pacing, item-end/fallback and control-restart behavior. Oob's ingest accept/reject verdict is recorded at named revisions. This is a 1080i feed verdict only; DCT and standalone receiver verdicts are separate Oob evidence.
+
+### HD-3 — Build and capture a profile-stable 720p station program feed
+
+- **Owner / handoff:** `dl-dev-core` for media staging and `dl-dev-rf` for TS output → `dl-qa`, Oob ingest counterpart; **build hold on HD-1, SEAM-HD-1, MEDIA-2, TIME-1, FEED-2, FEED-3, HD-2, sponsor confirmation of the HD proof order, and a self-authored 720p fixture**.
+- **Done when:** A self-authored 720p 60000/1001-frame/s asset and same-profile fallback pass media QC; independent expected-value calculations cover fractional 90 kHz PTS steps and 27 MHz PCR mapping. Captures show timed TS/PID continuity, item-end fallback and control restart, Oob ingest verdict, and unsupported-profile rejection at exact revisions. A 1080i verdict does not satisfy this item or imply receiver acceptance.
 
 ### HW-1 — Inventory retired hardware and adapter boundaries
 
 - **Owner / handoff:** `dl-expert` → `dl-architect`, `dl-po`, Oob counterpart; **ready for scoping**.
-- **Done when:** A device-class matrix covers deck/RS-422, SDI/HD-SDI, external MPEG encoder, ASI/IP bridge, and EAS hardware candidates; lists signal/control direction, timecode/clock, status, fail-safe, capture method, and Downlink/Oob ownership; and nominates one named model/revision for the first isolated bench. Broad class support is not claimed.
+- **Done when:** A device-class matrix covers deck/RS-422, SDI/HD-SDI, external MPEG encoder, ASI/IP bridge, and EAS hardware candidates; lists signal/control direction, timecode/clock, status, fail-safe, capture method, and Downlink/Oob ownership; and nominates one named model/revision for the first isolated bench. Each interface/model has a visible `documented`, `adapter implemented`, or `device verified` status with the exact evidence needed for promotion. Broad class support is not claimed.
 
 ### HW-2 — Demonstrate one named retired-device adapter
 
 - **Owner / handoff:** `dl-dev-core` or `dl-dev-rf` per HW-1 → `dl-qa`; **build hold on HW-1, interface design, named device, and isolated bench**.
-- **Done when:** One selected device is connected through its documented station-side adapter; a self-authored fixture, timecode/clock and control/status transcript, failure case, and observed media or TS capture are recorded against exact device and code revisions. Any Oob-side output adapter is handled in its own project.
+- **Done when:** One selected device is connected through its documented station-side adapter; a self-authored fixture, timecode/clock and control/status transcript, failure case, and observed media or TS capture are recorded against exact device and code revisions. Its status advances to `device verified` only for that model/revision and interface. Any Oob-side output adapter is handled in its own project.
 
-### QAM-1 — Specify standalone in-the-clear QAM receiver proof
+### QAM-1 — Specify separate DCT and standalone clear-QAM receiver proofs
 
 - **Owner / handoff:** `dl-architect` with Oob counterpart → `dl-po`, `dl-qa`; **design dependency on SEAM-HD-1 and Oob output ownership**.
-- **Done when:** A design note distinguishes Downlink's PMT-free input from Oob's receiver-facing complete TS, names service/table and codec expectations, proposes an isolated 64/256-QAM adapter profile, and records a named standalone receiver, tuning/capture recipe, and fail cases. Oob owns modulator/RF and downstream PSI/SI; no clear-QAM compatibility is claimed without a receiver verdict.
+- **Done when:** A design note distinguishes the **current proposed** PMT-free Downlink input and any jointly amended contribution shape from Oob's complete receiver-facing TS. It names service/table/descriptor and codec expectations; separates an early-HD DCT path dependent on Oob lineup/VCM/provisioning from a standalone in-the-clear scan/manual-tune path; and records named receivers, isolated 64/256-QAM output modes, measured capacity/overhead and PCR/buffer bounds, separate capture recipes, and failure cases. Oob owns modulator/RF and downstream PSI/SI; no receiver compatibility is claimed without its own observed verdict.
 
 ### STR-1 — Define the timed MPEG-2 TS builder
 
-- **Owner / handoff:** `dl-architect` with `dl-dev-rf` → `dl-dev-core`, `dl-qa`; **design ready after TIME-1**.
-- **Done when:** A design note assigns ownership of encoding/normalization, PES timestamps, 188-byte TS packetization, PAT, PID and continuity counters, adaptation-field PCR, pacing, source switches, and measured clock tolerances. It names an independent capture/inspection method and preserves the current no-input-PMT seam as an unverified bench condition.
+- **Owner / handoff:** `dl-architect` with `dl-dev-rf` → `dl-dev-core`, `dl-qa`; **design ready after TIME-1 and FEED-1 verdict**.
+- **Done when:** A design note assigns ownership of encoding/normalization, PES timestamps, 188-byte TS packetization, the jointly reviewed PAT/PMT input shape, PID and continuity counters, adaptation-field PCR, pacing, source switches, and measured clock tolerances. It names an independent capture/inspection method. A rejected PAT-without-PMT fixture blocks any builder design that assumes `ts_pat_plus_elementary_pids` until both seams are amended.
 
 ### UP-1 — Define the monitored logical uplink handoff
 
@@ -140,20 +147,20 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 - **Owner / handoff:** `dl-architect` design → `dl-dev-core` client → `dl-qa`; **design ready, client held on outage policy**.
 - **Done when:** The client reads `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` without a write call; validates the channel mapping and observed revision; records a reproducible unavailable/stale response case; and follows the sponsor's documented loss-of-mirror behavior. A transcript and exact Oob revision accompany any interoperability claim.
 
-### FEED-1 — Resolve PAT-without-PMT at the isolated bench
+### FEED-1 — Fail-fast PAT/PMT input-shape experiment
 
-- **Owner / handoff:** `dl-dev-rf` with Oob counterpart → `dl-qa`, `dl-architect`; **bench planning ready**.
-- **Done when:** A self-authored one-channel TS capture documents 188-byte framing, PAT contents and program-map reference, video/audio PES PIDs, configured adaptation-field PCR, MPEG-2 MP@ML 480i and AC-3 192–384 kbps or MP2 inspection, and Oob's actual accept/reject verdict. Any contract change is reviewed in both repos before implementation claims proceed.
+- **Owner / handoff:** `dl-dev-rf` with Oob counterpart → `dl-qa`, `dl-architect`; **bench planning ready; observed verdict held on a named Oob ingest parser/bench and Oob PM gate fit; experiment before production stream-shape freeze**.
+- **Done when:** A generator independent of the Downlink production builder produces self-authored SD 480i MPEG-2/AC-3 or MP2 elementary streams with recorded version/hash. Two fixtures share the same PES/PCR: current **C** (PAT reference, no PMT) and complete **A** (PAT+PMT). An independent analyzer inspects framing, PAT/PMT, PIDs, PES, continuity, PCR/PTS and codecs. Isolated Oob ingest logs separate accept/reject and downstream table verdicts for each fixture at exact revisions. If C rejects, builder work assuming the current shape stops; if A or another shape is preferred, both repos review an explicit amendment before production code claims interoperability. See [architect session 004](architecture/sessions/004-adversarial-seam-recovery.md).
 
 ### FEED-2 — Specify worker plan, fallback, and recovery protocol
 
 - **Owner / handoff:** `dl-architect` → sponsor policy decision → `dl-dev-core`, `dl-dev-rf`; **design ready after TIME-1 and MCR-1**.
-- **Done when:** A design note defines atomic plan revision and acknowledgement, staged fallback readiness, independent worker lifetime, active item end, outage alarm/lease policy, restart reconciliation, and stale/duplicate command rejection. It identifies measurable frame/timecode, PCR, and continuity criteria for FEED-3.
+- **Done when:** A design note defines atomic plan revision and acknowledgement, staged fallback readiness, independent worker lifetime, active item end, outage alarm/lease policy, restart reconciliation, and stale/duplicate command rejection. It requires a fallback matching the active item's video/audio profile for the first HD proofs, rejects silent SD↔HD or 1080i↔720p transitions, and identifies measurable frame/timecode, PCR, and continuity criteria for FEED-3, HD-2 and HD-3. A later profile-switch contract remains a separate design decision.
 
 ### FEED-3 — Build and capture one-channel feed continuity
 
 - **Owner / handoff:** `dl-dev-core` and `dl-dev-rf` → `dl-qa`; **held on MEDIA-2, TIME-1, MCR-1, STR-1, UP-1, FEED-1, FEED-2, and ADR-001 disposition**.
-- **Done when:** A control-process restart during the active item leaves a valid timed TS; if the item ends before recovery, the worker switches to the staged fallback; recovered control reconciles before issuing a replacement plan; and captures plus as-run logs show frame/timecode-to-PTS/PCR mapping, PID continuity, paced output, plan revisions, monitored output state, and Oob ingest verdict. Local tests alone do not satisfy this item.
+- **Done when:** The SD baseline proves that a control-process restart during the active item leaves a valid timed TS; if the item ends before recovery, the worker switches to the staged same-profile fallback; recovered control reconciles before issuing a replacement plan. Captures plus as-run logs show frame/timecode-to-PTS/PCR mapping, PID continuity, paced output, plan revisions, monitored output state, and Oob ingest verdict. HD-2 and HD-3 repeat the relevant continuity proof for their own profiles; SD success does not imply HD continuity. Local tests alone do not satisfy this item.
 
 ### PUB-1 — Specify common sideband records and three transport layouts
 
@@ -167,8 +174,8 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 
 ### INT-1 — Assemble the one-channel integration verdict
 
-- **Owner / handoff:** `dl-qa` → `dl-architect` review → `dl-po` acceptance review → `dl-pm`; **held on the four captures**.
-- **Done when:** `lab/captures/` groups fixture inputs, TS and transport transcripts, expected results, observed verdicts, exact Downlink/Oob revisions, and known gaps. The report traces one station revision through the four flows, distinguishes local conformance from Oob acceptance, and leaves any unverified behavior explicitly proposed.
+- **Owner / handoff:** `dl-qa` → `dl-architect` review → `dl-po` acceptance review → `dl-pm`; **held on the program feed, both sidebands across their three selected transports, and MIR-1 reverse-wire evidence**.
+- **Done when:** `lab/captures/` groups fixture inputs, TS and transport transcripts, expected results, observed verdicts, exact Downlink/Oob revisions, and known gaps. A contract-by-transport matrix traces one station revision through program feed, library, listings, and the read-only Oob lineup/VCM/brand-skin mirror. Library and listings have distinct JSON/HTTPS, rsync, and FTP verdicts; the mirror has its own healthy and stale/unavailable transcript and Downlink behavior. The report distinguishes local conformance from Oob acceptance and leaves any unverified behavior explicitly proposed.
 
 ## Decisions for Marshal
 
@@ -176,7 +183,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 2. **Station revision direction:** Choose a whole-snapshot versus per-manifest ETag model and the consistency rule Oob should see when it polls library and listings independently. The architect should bring a concrete design recommendation before schema build.
 3. **Mirror outage direction:** Decide whether a validated last-seen Oob lineup/VCM revision may keep one-channel playout running during a mirror outage, and which stale or changed mapping requires operator intervention.
 4. **Station operations fidelity:** The 2001–2005 SD/HD target is selected. Set the first self-authored ingest format and minimum Master Control functions (automated cue/take, manual take, fallback, alarms, as-run). Decide whether uplink is only a monitored logical handoff in the first slice or whether a later isolated satellite-chain simulation should be planned.
-5. **HD and receiver order:** Select the first 1080i or 720p fixture, early-HD DCT model, and standalone clear-QAM receiver for separate isolated verdicts. HD implementation depends on joint Oob seam revision, not on a presumed capability of the current SD binding.
+5. **HD and receiver order:** Architect recommends a self-authored 1080i 30000/1001-frame/s fixture first, then a separate 720p 60000/1001-frame/s fixture, with profile-stable fallback. Select the first early-HD DCT model and standalone clear-QAM receiver for separate isolated verdicts. HD implementation depends on joint Oob seam revision, not on a presumed capability of the current SD binding.
 6. **Retired gear and EAS:** Select the first retired source/encoder device and later EAS model to inventory. The station-program versus cable-wide EAS split is selected; device protocols and test authorization remain open.
 
-The PAT/PMT feasibility, HD ingest profile, receiver-facing clear-QAM mode, and transport filenames/blob syntax need joint Oob bench or contract review. Return any material seam change to Marshal. Console UI, physical uplink, EAS hardware attachment, and multi-channel scheduling remain separate from the first SD capture.
+The PAT/PMT feasibility, HD ingest profile, receiver-facing clear-QAM mode, and transport filenames/blob syntax need joint Oob bench or contract review. Architect recommends a complete PAT+PMT contribution TS for joint review, but the current PMT-free binding remains in force until both sides amend it. Return any material seam change to Marshal. Console UI, physical uplink, EAS hardware attachment, and multi-channel scheduling remain separate from the first SD capture.

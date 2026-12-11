@@ -9,6 +9,9 @@ version = "0.0.0"
 [[package]]
 name = "dl-mcp"
 version = "0.0.0"
+dependencies = [
+ "dl-dac",
+]
 
 [[package]]
 name = "dl-mux"

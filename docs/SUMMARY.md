@@ -11,6 +11,7 @@
   - [2001–2005 HD and retired hardware](research/2001-2005-hd-hardware.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
+  - [One-channel station foundation (provisional)](architecture/one-channel-foundation.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
   - [Architecture sessions](architecture/sessions/README.md)
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)

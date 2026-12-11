@@ -11,6 +11,8 @@ ADR-000 authorizes a buildable bootstrap and the G0 review of the seam, workspac
 
 The first proposed validation slice is **one channel, one self-authored item, one staged fallback asset, one authoritative schedule/library revision, a media-readiness path, a Master Control event/as-run path, a defined timebase, a monitored logical output, and four observed seam flows**. Its acceptance target is traceability of the same revision and actual playout event through media, station state, program feed, library/listings publication, and Oob's read-only lineup mirror. Downlink's station scope covers every configured channel; one channel is the first observed proof, not a station feed limit. Multi-channel scheduling, independent feed supervision, and cross-channel evidence need later design and captures. Wire behavior remains proposed until captured.
 
+The owner also requests first-class **Model Context Protocol (MCP)** support so users can automate station work with agents. This is a product direction for scoping, separate from the `dl-mcp` **Master Control** crate name. Agent access must follow Downlink's station write authority, readiness and revision checks, and Oob read-only boundary. The protocol version, transport, authentication, user approval policy, and first tool surface need architect and sponsor design before implementation. The [current MCP specification](https://modelcontextprotocol.io/specification/2026-07-28) is a research input, not an adopted Downlink wire contract.
+
 ## Sequence and handoffs
 
 | Stage | Observable outcome | Work that can proceed | Hold before dependent build |
@@ -61,6 +63,51 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 
 - **Owner / handoff:** `dl-dev-core` → `dl-qa`; **held on ST-1, MEDIA-2, and sponsor scope**.
 - **Done when:** One ready-to-air self-authored item and one channel schedule are imported through the chosen Downlink write path; reads return stable identifiers and revision values from a committed state; an interrupted update cannot expose a mixed library/listings pair; tests cover revision replacement and rejection of invalid or unready media references. Code and docs agree on crate ownership without treating bootstrap crate names as final.
+
+### TPL-1 — Define reusable channel-template semantics
+
+- **Owner / handoff:** `dl-po` criteria → `dl-architect` design → sponsor direction, `dl-dev-core`; **ready for design, build held on ST-1 and MEDIA-1**.
+- **Done when:** A design note separates a reusable programming template from a channel's committed schedule and immediate playout plan; names editable defaults, per-channel overrides, template identity/version, provenance, ownership, and how updates affect existing instances. It defines validation for missing or unready assets and keeps genre labels extensible without treating Mystery, Reality, or Cartoons as an exhaustive taxonomy. It identifies any sideband effect for joint review before implementation.
+
+### TPL-2 — Specify an expandable starter-template catalog
+
+- **Owner / handoff:** `dl-po` → sponsor catalog choice → `dl-architect`, `dl-dev-core`; **scoping ready, catalog build held on TPL-1 and self-authored media availability**.
+- **Done when:** A reviewed first catalog contains distinct, understandable bases for Mystery, Reality, and Cartoons plus an explicit extension method for other genres. Each base states its programming intent and editable defaults without pretending that a genre label supplies licensed media or a complete schedule. QA can trace every referenced demo item and fallback to self-authored or licensed staged assets; no empty base is described as ready to air.
+
+### TPL-3 — Customize a template for a channel
+
+- **Owner / handoff:** `dl-dev-core` → `dl-qa`; **build held on TPL-1, ST-2, MEDIA-2, and sponsor-approved editing scope**.
+- **Done when:** A fixture starts from a reviewed base, applies channel-local overrides without mutating the template or another channel, records the selected template version and override values, and produces a committed schedule/plan only when all selected assets are ready and revision checks pass. Tests cover unchanged defaults, independent overrides on two channels, stale-template handling, and invalid fallback rejection. An operator UI is not implied by this story.
+
+### CH-1 — Define coverage of every configured station channel
+
+- **Owner / handoff:** `dl-architect` → sponsor scope and `dl-pm` dependency review → `dl-dev-core`, `dl-dev-rf`, `dl-qa`; **design ready, feed build held on FEED-1, FEED-2, MIR-1, and ADR-001 disposition**.
+- **Done when:** A design note identifies the authoritative configured-channel roster and its reconciliation with Oob's read-only lineup; specifies one valid schedule/plan and output binding per active channel, distinct per-channel event/health state, missing or extra channel handling, and how a control restart affects multiple independent feeds. It states which failures isolate one channel and which require station-level action, without creating an Oob write path.
+
+### CH-2 — Demonstrate multi-channel station feed coverage
+
+- **Owner / handoff:** `dl-dev-core` with `dl-dev-rf` → `dl-qa`, `dl-architect`; **build and evidence held on CH-1, ST-2, MEDIA-2, FEED-3, MIR-1, and the applicable per-channel seam bindings**.
+- **Done when:** A fixture with at least two configured channels shows distinct schedules, template-based or direct plans, staged fallbacks, independent Master Control events, and monitored outputs. A missing plan or unavailable asset blocks that channel's activation without silently removing it from the roster. Reproducible per-channel TS/PID/PCR/codec captures and Oob ingest verdicts establish only the tested channel bindings; the report inventories every configured channel and marks each observed or pending. Passing this fixture alone does not establish arbitrary-channel capacity or receiver acceptance.
+
+### AGENT-1 — Define the station agent access contract
+
+- **Owner / handoff:** `dl-po` outcomes → `dl-architect` design → sponsor access-policy decision, `dl-pm`; **design ready; implementation held**.
+- **Done when:** A design note identifies the first Model Context Protocol users and workflows, separates discover/read, draft/validate, and commit/operate authority, and maps each operation to the same station-owned service rules used by human operators. It defines resource/tool inventory, actor identity, revision preconditions, audit facts, error and retry behavior, and explicit boundaries around on-air changes. It chooses a protocol version, transport, authentication, and approval policy after reviewing the [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28); it does not reinterpret `dl-mcp` as the protocol server or add an Oob write path.
+
+### AGENT-2 — Discover station state through MCP
+
+- **Owner / handoff:** `dl-dev-core` → `dl-qa`; **build held on AGENT-1, ST-1, and defined read models**.
+- **Done when:** An MCP client can discover the available read-only capabilities and inspect the configured channel roster, template definitions and channel overrides, committed schedule/library revision identifiers, media readiness, and current plan/as-run state where those sources exist. Responses identify their observed revision and stale/unavailable condition, expose no credentials or protected media, and distinguish absent state from an empty schedule. Two independent client transcripts at an exact Downlink revision verify the documented behavior; no feed or Oob acceptance is inferred.
+
+### AGENT-3 — Draft and validate station changes through MCP
+
+- **Owner / handoff:** `dl-dev-core` → `dl-qa`, `dl-architect`; **build held on AGENT-1, TPL-1, ST-2, MEDIA-2, and sponsor editing scope**.
+- **Done when:** An authorized client can create a channel-template or schedule draft, apply channel-local overrides, and receive a validation result before commit. Validation reports missing or unready media, stale revisions, conflicting edits, and invalid fallback distinctly; a failed draft or validation leaves committed schedule/library state and the active worker plan unchanged. Tests prove one channel's draft does not mutate a shared template or another channel. Drafts carry actor and base-revision provenance and expire or are reconciled by a documented rule.
+
+### AGENT-4 — Commit and observe authorized station changes through MCP
+
+- **Owner / handoff:** `dl-dev-core` → `dl-qa`, `dl-architect`; **build and evidence held on AGENT-1–3, station transaction design, MCR-1, FEED-2, and sponsor authorization policy**.
+- **Done when:** A suitably authorized client can commit a validated draft through the single station write authority with an expected revision and an idempotent request identity; duplicate retries do not create duplicate writes or takes. The result reports committed revision, per-channel plan/worker acknowledgement or pending state, and a queryable actor/action/outcome record. Unauthorized, stale, or rejected requests make no on-air change. Restart and timeout fixtures show whether a request committed and how the client safely reconciles an uncertain outcome. Agent automation cannot write Oob's lineup, VCM, plant, or RF control plane.
 
 ### MEDIA-1 — Define media intake, QC, and ready-to-air states
 

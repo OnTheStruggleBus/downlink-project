@@ -12,6 +12,8 @@
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
   - [Station plan foundation (provisional)](architecture/station-plan-foundation.md)
+  - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
+  - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
   - [Architecture sessions](architecture/sessions/README.md)
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)

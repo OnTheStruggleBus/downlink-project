@@ -1,7 +1,8 @@
 # Downlink bootstrap facts. Oob facts remain authoritative on the plant side.
 project: Downlink
 gate_stack: independent; starts at G0
-adr_001_to_005: unassigned
+adr_001: proposed station runtime and feed continuity
+adr_002_to_005: unassigned
 program_feed:
   transport: UDP/GigE
   packet_bytes: 188

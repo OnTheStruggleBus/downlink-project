@@ -10,7 +10,7 @@ Downlink starts independently from Oob. Oob's proposed ADR-006 and its seam desi
 
 ## Bootstrap decision
 
-Create the nine-role process roster, documentation book, and buildable placeholders for `dl-dac`, `dl-mux`, and `dl-mcp`. Number Downlink gates independently from G0. Reserve ADR-001 through ADR-005 for Downlink's own decisions; this record does not assign their subjects or copy Oob's decisions.
+Create the nine-role process roster, documentation book, and buildable placeholders for `dl-dac`, `dl-mux`, and `dl-mcp`. Number Downlink gates independently from G0. Number future ADRs from Downlink's own decisions; this record does not assign their subjects or copy Oob's decisions. Session 001 subsequently opened [proposed ADR-001](ADR-001-station-runtime.md).
 
 ## ADR pattern
 

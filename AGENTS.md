@@ -48,7 +48,7 @@ The bootstrap workspace uses stable Rust and Cargo. `cargo fmt --check`, `cargo 
 
 ## 11. What agents must not do
 
-Do not pass gates, tag a gate, accept an ADR on the owner's behalf, merge or approve your own work, claim capture-backed behavior without a capture, or silently import Oob's committed feature scope or gate state. Do not create ADR-001 through ADR-005 by renumbering Oob decisions.
+Do not pass gates, tag a gate, accept an ADR on the owner's behalf, merge or approve your own work, claim capture-backed behavior without a capture, or silently import Oob's committed feature scope or gate state. Do not create numbered Downlink ADRs by renumbering Oob decisions.
 
 ## 12. Definition of done for an agent task
 

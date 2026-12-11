@@ -2,7 +2,7 @@
 
 - **State:** Research and proposed scope implications; not an accepted ADR or wire verdict
 - **Date:** 2026-12-11
-- **Era assumption:** circa 2000–2003 US SD digital-cable operation, matching Oob's DCT2000/2500 and 2001 living-room target. Marshal should correct this if Downlink targets another station era.
+- **Era scope:** Marshal selected 2001–2005 SD and HD station operation for an isolated lab. See the [HD and retired-hardware research](2001-2005-hd-hardware.md). The SD-only first wire contract remains in force pending joint revision.
 - **Boundary:** Downlink's current program-feed contract remains UDP/GigE MPEG-2 TS into Oob. Oob retains plant configuration, downstream PSI/SI, modulator adaptation, and box-facing RF. No physical satellite uplink or on-air signal is authorized by this research.
 
 ## What the period sources establish
@@ -55,12 +55,12 @@ The [2025 codification of FCC § 11.45](https://www.govinfo.gov/content/pkg/CFR-
 
 ## Sponsor and joint-review questions
 
-1. **Era/fidelity:** Is circa 2001 SD cable the intended station operations target? Should the first slice represent a satellite uplink as a logical monitored handoff only, or is a later isolated satellite-chain simulation desired?
+1. **Uplink fidelity:** The 2001–2005 SD/HD target is selected. Should the first slice represent a satellite uplink as a logical monitored handoff only, or is a later isolated satellite-chain simulation desired?
 2. **Master Control scope:** Is a frame-accurate automated playlist with manual take, fallback, alarms, and as-run log the minimum acceptable operating model? This would expand the prior feed-only first slice while leaving the Console UI uncommitted.
 3. **Media intake:** Which first-source formats should be accepted for self-authored fixtures? The proposed design records source properties and produces a conforming derivative, but source-format support and preservation policy need selection.
 4. **Timecode policy:** Should station schedule times remain UTC while 29.97 drop-frame is the operator-facing label for 480i sources? The architect should define precise conversions and exception handling before implementation.
 5. **Oob seam:** Confirm PAT without input PMT at the bench. Any proposed new cue PID, timestamp behavior, or physical uplink path must be reviewed against both seam revisions before implementation.
-6. **Interruption/EAS ownership:** Should Downlink own only station-program break-ins while Oob owns cable-wide alerting? Identify any EAS hardware model and intended lab-only interfaces before an adapter is specified.
+6. **Interruption/EAS hardware:** Marshal selected Downlink station-program break-ins and Oob cable-wide alerting. Identify an EAS hardware model and intended lab-only interfaces before an adapter is specified.
 
 ## Handoff
 

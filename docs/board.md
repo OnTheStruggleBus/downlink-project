@@ -2,7 +2,7 @@
 
 - **State:** [GitHub Project board](https://github.com/users/OnTheStruggleBus/projects/5); all items are Todo with the Readiness field below
 - **Date:** 2026-12-11
-- **Source:** [PO roadmap](roadmap.md), [architect session 003](architecture/sessions/003-roadmap-scoping.md), and [2001 station operations research](research/2001-station-operations.md)
+- **Source:** [PO roadmap](roadmap.md), [architect session 003](architecture/sessions/003-roadmap-scoping.md), [2001 station operations research](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
 - **Gate:** G0 remains open. No item below implies gate passage or ADR acceptance.
 
 Claim an item by recording the responsible role, exact Downlink revision, and any Oob revision used in its work record. Follow the acceptance criteria in the linked roadmap item. `dl-scrum` tracks claims and blockers; `dl-pm` checks gate and dependency fit. QA and architect review against exact revisions.
@@ -11,8 +11,10 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 | --- | --- | --- | --- |
 | Ready for scoping | [G0-1 — Pin four-wire contract](https://github.com/OnTheStruggleBus/downlink-project/issues/6) | `dl-architect` | Joint Oob review for any discrepancy |
 | Ready for scoping | [G0-2 — G0 evidence packet](https://github.com/OnTheStruggleBus/downlink-project/issues/8) | `dl-qa` | TS and transport recipe input from dev roles |
+| Ready for scoping | [HW-1 — Retired hardware inventory](https://github.com/OnTheStruggleBus/downlink-project/issues/26) | `dl-expert` | Nominate first actual device/model; isolate lab path |
 | Ready for design | [ST-1 — Identifiers and revisions](https://github.com/OnTheStruggleBus/downlink-project/issues/4) | `dl-architect` | Sponsor selects publication direction before schema build |
 | Ready for design | [MEDIA-1 — Media intake and readiness](https://github.com/OnTheStruggleBus/downlink-project/issues/18) | `dl-architect` | Sponsor selects first self-authored source format |
+| Ready for design | [HD-1 — SD/HD profile matrix](https://github.com/OnTheStruggleBus/downlink-project/issues/25) | `dl-architect`, `dl-expert` | Nominate first HD fixture and receiver; current binding remains SD |
 | Ready for design | [TIME-1 — Timebase and timecode](https://github.com/OnTheStruggleBus/downlink-project/issues/16) | `dl-architect` | Independent 30000/1001-frame examples required |
 | Ready for design | [MCR-1 — Master Control events](https://github.com/OnTheStruggleBus/downlink-project/issues/15) | `dl-architect` | Sponsor sets minimum operating scope |
 | Ready for design | [UP-1 — Logical uplink handoff](https://github.com/OnTheStruggleBus/downlink-project/issues/17) | `dl-architect` | Sponsor sets uplink fidelity; no physical RF implied |
@@ -23,11 +25,17 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 | Design dependency | [PUB-1 — Sideband layouts](https://github.com/OnTheStruggleBus/downlink-project/issues/9) | `dl-architect` | ST-1; joint Oob contract review |
 | Design dependency | [MCR-2 — Graphics/audio break-in](https://github.com/OnTheStruggleBus/downlink-project/issues/22) | `dl-architect` | Later scope after MCR-1 and TIME-1 |
 | Design dependency | [EAS-1 — Hardware boundary](https://github.com/OnTheStruggleBus/downlink-project/issues/23) | `dl-expert` → `dl-architect` | Later scope; named device and Downlink/Oob ownership decision |
+| Design dependency | [SEAM-HD-1 — Versioned HD ingest](https://github.com/OnTheStruggleBus/downlink-project/issues/27) | `dl-architect`, Oob counterpart | HD-1, FEED-1, and [Oob HD issue](https://github.com/OnTheStruggleBus/oob-system/issues/174) |
+| Design dependency | [QAM-1 — Standalone clear-QAM proof](https://github.com/OnTheStruggleBus/downlink-project/issues/24) | `dl-architect`, Oob counterpart | Joint seam and Oob receiver-facing output design |
 | Build hold | [MEDIA-2 — Ingest and stage fixtures](https://github.com/OnTheStruggleBus/downlink-project/issues/20) | `dl-dev-core` | MEDIA-1 and source-format direction |
+| Build hold | [HD-2 — HD program-feed capture](https://github.com/OnTheStruggleBus/downlink-project/issues/29) | `dl-dev-core`, `dl-dev-rf` | HD-1, SEAM-HD-1, media/timebase/stream design, self-authored fixture |
 | Build hold | [ST-2 — Station state](https://github.com/OnTheStruggleBus/downlink-project/issues/3) | `dl-dev-core` | ST-1, MEDIA-2, and sponsor scope |
 | Build hold | [FEED-3 — Continuity capture](https://github.com/OnTheStruggleBus/downlink-project/issues/13) | `dl-dev-core`, `dl-dev-rf` | Media, timebase, MCR, stream, uplink, bench, worker protocol, ADR-001 |
 | Build hold | [MCR-3 — Neutral lab interruption](https://github.com/OnTheStruggleBus/downlink-project/issues/21) | `dl-dev-core`, `dl-dev-rf` | Later scope after MCR-2, FEED-3, sponsor direction |
+| Build hold | [HW-2 — Named retired-device adapter](https://github.com/OnTheStruggleBus/downlink-project/issues/28) | `dl-dev-core` or `dl-dev-rf` | HW-1, named device, interface contract, isolated bench |
 | Build hold | [PUB-2 — Three transport publication](https://github.com/OnTheStruggleBus/downlink-project/issues/7) | `dl-dev-core` | ST-2, PUB-1 |
 | Evidence hold | [INT-1 — Integration verdict](https://github.com/OnTheStruggleBus/downlink-project/issues/12) | `dl-qa` | Four reproducible captures and Oob responses |
 
 Move a row only when its dependency and evidence state changes. Marshal or an authorized collaborator alone dispositions a gate. The GitHub Project's Readiness field mirrors this queue.
+
+The Oob counterpart is [issue #174](https://github.com/OnTheStruggleBus/oob-system/issues/174) on the [Oob-CHE board](https://github.com/users/OnTheStruggleBus/projects/3), in Backlog with evidence needed. Oob's own gate and ADR rules govern that work.

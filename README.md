@@ -1,34 +1,53 @@
 # Downlink
 
-Downlink is the station-side sister of [Oob](https://github.com/OnTheStruggleBus/oob-system). It owns station scheduling, library metadata, and program-feed production; Oob owns the cable plant and interactive box guides.
+Downlink is the station side of a 2001–2005 cable television lab. It plans and plays a channel: media intake, library and schedule state, Master Control events, timed program-feed production, and station operations. Its sister project, [Oob](https://github.com/OnTheStruggleBus/oob-system), owns the cable plant, downstream transport tables, RF output, and box-facing guides.
 
-## Current state
+The goal is a reproducible, closed-lab station chain that can serve both SD and HD experiments, including named retired hardware. **This repository is still a buildable scaffold and a scoped work queue.** The crates do not yet run a station or produce an interoperable feed. The first Downlink gate, G0, remains open.
 
-This repository is at bootstrap. Its first cross-repo commitment is the [station-side seam contract](docs/architecture/seam-contract.md): Downlink produces a program feed, library metadata, and listings; it reads Oob's lineup and VCM mirror. The wire shapes and ownership are documented, while interoperability captures and implementations are still pending. Downlink numbers its own gates from G0. [ADR-001](docs/ADR-001-station-runtime.md) is proposed; ADR-002 through ADR-005 remain unassigned.
+## What is in scope
 
-The current [scoping roadmap](docs/roadmap.md), [work board](docs/board.md), and [period station-operations research](docs/research/2001-station-operations.md) identify one-channel seam work, media and timing priorities, and decision holds. They do not disposition G0 or ADR-001.
+The [roadmap](docs/roadmap.md) starts with one channel, one self-authored program item, a staged fallback asset, and a traceable schedule/library revision. The first design work prioritizes media readiness, timecode and stream clocks, Master Control cue/take and as-run events, a monitored logical uplink handoff, and evidence for the four cross-repo flows. A proposed [station runtime ADR](docs/ADR-001-station-runtime.md) describes a single station write authority and an independent feed worker that can finish an item or take a staged fallback through a control restart; it awaits owner disposition.
+
+SD and HD are product targets. The accepted Oob input contract currently covers **SD 480i only**. HD profiles, early HD DCT boxes, and standalone clear-QAM receivers need separate designs and isolated captures. Later work includes named retired-device adapters, station-program interruptions with graphics and audio, and a defined EAS hardware boundary. Oob retains cable-wide EAS and plant control. See the [HD and hardware proposal](docs/architecture/hd-hardware-seam-proposal.md) for the proposed split.
+
+## Downlink ↔ Oob boundary
+
+| Flow | Authority | Current contract |
+| --- | --- | --- |
+| Program feed | Downlink produces; Oob validates and muxes | UDP/GigE, 188-byte MPEG-2 TS packets, PAT and elementary PES/PCR PIDs. The accepted SD input has no PMT/CAT/SI; Oob builds downstream tables. |
+| Library metadata | Downlink writes; Oob reads | Versioned, read-only records over JSON/HTTPS, rsync file drop, or FTP. |
+| Listings | Downlink schedules; Oob reads | Versioned, read-only schedule records over an independently selected one of the same three transports. |
+| Lineup mirror | Oob writes; Downlink reads | Read-only JSON/HTTPS lineup, VCM, and brand-skin slot metadata. |
+
+The [station-side seam contract](docs/architecture/seam-contract.md) is the source for fields, transport choices, and ownership. Oob [accepted its SD-only ADR-006 and PAT-without-PMT note](https://github.com/OnTheStruggleBus/oob-system/pull/177) on `dev` at `ff8bcfc348460ff82645f9113dacf54235e3aad6`. That note sets the default no-payload PAT sentinel PID to `0x1FF9`. **Acceptance of the design is not a wire verdict:** the positive feed fixture, negative control, analyzer output, and Oob ingest capture remain open in [FEED-1](https://github.com/OnTheStruggleBus/downlink-project/issues/5). Oob's HD and standalone receiver ADRs remain proposed. [Session 006](docs/architecture/sessions/006-accepted-sd-seam.md) records the exact-revision reconciliation and remaining questions.
+
+## Start here
+
+1. Read [AGENTS.md](AGENTS.md), [ADR-000](docs/ADR-000-bootstrap.md), and the [seam contract](docs/architecture/seam-contract.md). For a cross-repo change, read the Oob documents at the revision being integrated.
+2. Pick a scoped item from the [work board](docs/board.md) and its acceptance criteria in the [roadmap](docs/roadmap.md). The [role briefs](.github/agents/README.md) name owners and handoffs.
+3. Keep design decisions and documentation with code. Record exact Downlink and Oob revisions for any seam work.
+4. Run the workspace checks:
+
+   ```sh
+   cargo fmt --check
+   cargo check --workspace
+   cargo test --workspace
+   ```
+
+These checks currently compile placeholder crates; they cannot establish Oob or receiver compatibility. Wire claims require reproducible fixture inputs, TS or transport captures, inspection results, and verdicts together under `lab/captures/` when experiments begin. Use self-authored or licensed media on an isolated lab path.
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Working rules and independent gate process |
-| [.github/agents/](.github/agents/README.md) | Nine station-side role briefs |
-| [docs/ADR-000-bootstrap.md](docs/ADR-000-bootstrap.md) | Bootstrap record and future ADR format |
-| [docs/architecture/seam-contract.md](docs/architecture/seam-contract.md) | First station-side seam commitment |
-| [docs/architecture/sessions/](docs/architecture/sessions/README.md) | Open architecture discussions and decisions to resolve |
+| [docs/SUMMARY.md](docs/SUMMARY.md) | Documentation book and navigation |
+| [docs/roadmap.md](docs/roadmap.md) | Scoped sequence, acceptance criteria, and sponsor decisions |
+| [docs/board.md](docs/board.md) | Work items and dependency holds |
+| [docs/architecture/](docs/architecture/README.md) | Cross-repo seam, design proposals, and architecture sessions |
+| [docs/research/](docs/research/README.md) | Period station and HD hardware research |
+| [.github/agents/](.github/agents/README.md) | Nine Downlink role briefs |
 | `crates/dl-dac/` | Station control-plane placeholder |
-| `crates/dl-mux/` | Schedule DB and sideband wire assembler placeholder |
+| `crates/dl-mux/` | Schedule DB and sideband assembler placeholder |
 | `crates/dl-mcp/` | Master Control placeholder |
 
-## Build checks
-
-With Rust and Cargo installed, run:
-
-```sh
-cargo fmt --all -- --check
-cargo check --workspace
-cargo test --workspace
-```
-
-These crates currently compile as placeholders; passing checks does not establish wire compatibility. Read the [documentation book](docs/SUMMARY.md) before implementing a boundary or protocol change.
+Downlink numbers its own gates from G0. Only Marshal or an authorized collaborator dispositions a gate or accepts an ADR. A merge does not pass a gate. No Console, physical RF path, or box-facing plant operation follows from the bootstrap alone.

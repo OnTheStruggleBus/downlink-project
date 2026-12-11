@@ -45,6 +45,14 @@ Specify the encoder/normalizer-to-PES-to-TS stages and which stage owns each clo
 
 Give the outgoing feed an explicit destination binding, health state, output counter/alarms, and a monitored boundary between Master Control and the Oob ingest receiver. The period examples used separate transmission control and redundant signal paths, but the first Downlink slice can model the responsibilities without building a physical satellite earth station. A later satellite-uplink emulator would require a sponsor decision on fidelity, signal format, receiver, monitoring, and lab safety before design.
 
+### Later capability: program break-in and EAS equipment
+
+Period EAS equipment was a separate control and media source. The [TFT EAS 911 encoder/decoder manual](https://www.steampoweredradio.com/pdf/tft/manuals/TFT%20Model%20EAS%20911%20Emergency%20Alert%20System%20Encoder%20and%20Decoder%20Manual.pdf#page=46) documents an on-air relay, audio output, and a serial interface to a character generator, including an acknowledgement sequence. Its practice mode inhibits the on-air relay. The [2004 FCC Part 11 text](https://www.govinfo.gov/content/pkg/CFR-2004-title47-vol1/pdf/CFR-2004-title47-vol1-part11.pdf#page=14) distinguishes cable-wide video interruption/audio alert from the full message on one or more channels. These are research inputs, not a selected device or an EAS compliance design.
+
+Downlink should reserve a future **authorized interruption event** in Master Control: source and priority, start frame, graphic layer, audio replacement or mix, duration/end condition, return-to-program behavior, operator acknowledgement, and immutable as-run entry. A first implementation can use self-authored neutral graphics and sound on an isolated lab channel. An EAS-hardware adapter would be a separate later design with a named device, exact relay/serial/audio/video I/O, health and fail-safe behavior, and a joint Downlink/Oob boundary review. Station-channel insertion and cable-wide headend alerting are different responsibilities; the latter touches Oob's plant.
+
+The [2025 codification of FCC § 11.45](https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xhtml/CFR-2025-title47-vol1-part11.html) restricts transmission of EAS codes, Attention Signals, and recordings or simulations outside actual emergencies or authorized tests. Lab fixtures should therefore use unmistakably non-EAS content and remain on the isolated path. A future real-hardware test plan needs a check of the rules then in force and the applicable operator review before any output path is connected.
+
 ## Sponsor and joint-review questions
 
 1. **Era/fidelity:** Is circa 2001 SD cable the intended station operations target? Should the first slice represent a satellite uplink as a logical monitored handoff only, or is a later isolated satellite-chain simulation desired?
@@ -52,6 +60,7 @@ Give the outgoing feed an explicit destination binding, health state, output cou
 3. **Media intake:** Which first-source formats should be accepted for self-authored fixtures? The proposed design records source properties and produces a conforming derivative, but source-format support and preservation policy need selection.
 4. **Timecode policy:** Should station schedule times remain UTC while 29.97 drop-frame is the operator-facing label for 480i sources? The architect should define precise conversions and exception handling before implementation.
 5. **Oob seam:** Confirm PAT without input PMT at the bench. Any proposed new cue PID, timestamp behavior, or physical uplink path must be reviewed against both seam revisions before implementation.
+6. **Interruption/EAS ownership:** Should Downlink own only station-program break-ins while Oob owns cable-wide alerting? Identify any EAS hardware model and intended lab-only interfaces before an adapter is specified.
 
 ## Handoff
 

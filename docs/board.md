@@ -21,9 +21,12 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 | Design dependency | [STR-1 — Timed TS builder](https://github.com/OnTheStruggleBus/downlink-project/issues/19) | `dl-architect`, `dl-dev-rf` | TIME-1 before design; FEED-1 bench before wire claims |
 | Design dependency | [FEED-2 — Worker protocol](https://github.com/OnTheStruggleBus/downlink-project/issues/11) | `dl-architect` | TIME-1 and MCR-1; sponsor outage and ADR-001 disposition before build |
 | Design dependency | [PUB-1 — Sideband layouts](https://github.com/OnTheStruggleBus/downlink-project/issues/9) | `dl-architect` | ST-1; joint Oob contract review |
+| Design dependency | [MCR-2 — Graphics/audio break-in](https://github.com/OnTheStruggleBus/downlink-project/issues/22) | `dl-architect` | Later scope after MCR-1 and TIME-1 |
+| Design dependency | [EAS-1 — Hardware boundary](https://github.com/OnTheStruggleBus/downlink-project/issues/23) | `dl-expert` → `dl-architect` | Later scope; named device and Downlink/Oob ownership decision |
 | Build hold | [MEDIA-2 — Ingest and stage fixtures](https://github.com/OnTheStruggleBus/downlink-project/issues/20) | `dl-dev-core` | MEDIA-1 and source-format direction |
 | Build hold | [ST-2 — Station state](https://github.com/OnTheStruggleBus/downlink-project/issues/3) | `dl-dev-core` | ST-1, MEDIA-2, and sponsor scope |
 | Build hold | [FEED-3 — Continuity capture](https://github.com/OnTheStruggleBus/downlink-project/issues/13) | `dl-dev-core`, `dl-dev-rf` | Media, timebase, MCR, stream, uplink, bench, worker protocol, ADR-001 |
+| Build hold | [MCR-3 — Neutral lab interruption](https://github.com/OnTheStruggleBus/downlink-project/issues/21) | `dl-dev-core`, `dl-dev-rf` | Later scope after MCR-2, FEED-3, sponsor direction |
 | Build hold | [PUB-2 — Three transport publication](https://github.com/OnTheStruggleBus/downlink-project/issues/7) | `dl-dev-core` | ST-2, PUB-1 |
 | Evidence hold | [INT-1 — Integration verdict](https://github.com/OnTheStruggleBus/downlink-project/issues/12) | `dl-qa` | Four reproducible captures and Oob responses |
 

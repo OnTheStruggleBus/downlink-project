@@ -30,6 +30,8 @@ Later gate names, entry criteria, and dates remain open for a Downlink PM propos
 
 The [period research](research/2001-station-operations.md) makes media readiness, Master Control event state, frame/timecode semantics, stream construction, and the monitored output handoff part of the **first-slice design**, ahead of broad sideband or Console work. MEDIA-1, TIME-1, MCR-1, and UP-1 can be claimed for design now; STR-1 follows TIME-1. MEDIA-2 is the first media implementation task and is held on MEDIA-1 and the source-format decision. FEED-3 must consume the timebase, stream, Master Control, and uplink contracts; its existing capture criteria remain mandatory. The first slice still uses self-authored media and the isolated lab path.
 
+The requested **later program-interruption capability** adds a break-in design track after the first one-channel Master Control model. MCR-2 defines graphics/audio priority, triggering, and clean return to program; MCR-3 is a held lab implementation using neutral self-authored content. EAS-1 separately researches a named hardware adapter and the Downlink/Oob ownership boundary. These items do not authorize real EAS signals, hardware attachment, or cable-wide alerting in the first slice.
+
 ## Board-ready work
 
 Each item needs a PR that names scope, gate, governing design, checks, wire evidence where applicable, and known gaps. QA reviews evidence and architect reviews boundary drift against exact revisions. The PO accepts an implementation only against its recorded revision and criteria; Marshal or an authorized collaborator handles merge and gate disposition.
@@ -72,7 +74,22 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### MCR-1 — Define the one-channel Master Control event model
 
 - **Owner / handoff:** `dl-architect` → sponsor minimum-operations direction → `dl-dev-core`, `dl-qa`; **design ready**.
-- **Done when:** A design note defines planned/cued/taken/completed/failed/fallback event states, source selection and manual-take authority, worker acknowledgements, operator alarms, output monitoring, and immutable as-run UTC/frame facts. It identifies which functions must exist before a Console UI and how a control restart reconciles the active event.
+- **Done when:** A design note defines planned/cued/taken/completed/failed/fallback event states, source selection and manual-take authority, worker acknowledgements, operator alarms, output monitoring, and immutable as-run UTC/frame facts. It reserves a future authorized interruption event without specifying EAS hardware behavior. It identifies which functions must exist before a Console UI and how a control restart reconciles the active event.
+
+### MCR-2 — Define graphics and audio program break-in
+
+- **Owner / handoff:** `dl-architect` → `dl-po` acceptance criteria → `dl-dev-core`, `dl-qa`; **design dependency after MCR-1 and TIME-1**.
+- **Done when:** A design note defines authorized trigger source, priority over scheduled program and fallback, frame-accurate start/end, graphic layer, sound replacement or mix, output monitoring, operator acknowledgement, as-run event, and deterministic return to program. It separates neutral station break-ins from EAS signaling and names the Oob seam impact, if any.
+
+### MCR-3 — Demonstrate a neutral lab program interruption
+
+- **Owner / handoff:** `dl-dev-core` with `dl-dev-rf` → `dl-qa`; **future build hold on MCR-2, FEED-3, and sponsor scope**.
+- **Done when:** An authorized lab trigger interrupts one self-authored program with unmistakably non-EAS graphics and sound, logs actual frame/UTC boundaries and operator action, preserves a valid timed TS, and returns to the correct program/fallback state. Capture includes visible and audible result, PID/PCR inspection, and Oob ingest verdict. The isolated path carries no real or simulated EAS code or Attention Signal.
+
+### EAS-1 — Specify a future EAS hardware boundary
+
+- **Owner / handoff:** `dl-expert` research → `dl-architect` design with Oob counterpart → sponsor direction, `dl-qa`; **future design hold on named hardware and ownership decision**.
+- **Done when:** A design note records the selected encoder/decoder model and exact relay, serial, audio, and video interfaces; distinguishes station-channel insertion from cable-wide Oob alerting; defines priority, health, fail-safe, event logging, and authorized lab-test boundaries; and identifies the operator/legal review needed before hardware output is connected. No EAS tones, codes, or imitations are included in ordinary fixtures.
 
 ### STR-1 — Define the timed MPEG-2 TS builder
 
@@ -125,5 +142,6 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 2. **Station revision direction:** Choose a whole-snapshot versus per-manifest ETag model and the consistency rule Oob should see when it polls library and listings independently. The architect should bring a concrete design recommendation before schema build.
 3. **Mirror outage direction:** Decide whether a validated last-seen Oob lineup/VCM revision may keep one-channel playout running during a mirror outage, and which stale or changed mapping requires operator intervention.
 4. **Station operations fidelity:** Confirm circa 2001 SD cable as the target; set the first self-authored ingest format and minimum Master Control functions (automated cue/take, manual take, fallback, alarms, as-run). Decide whether uplink is only a monitored logical handoff in the first slice or whether a later isolated satellite-chain simulation should be planned.
+5. **Later interruption and EAS:** Confirm that Downlink should own station-program graphics/audio break-ins and Oob should own cable-wide EAS plant behavior. Name the EAS hardware to research when available; no adapter implementation should assume a device protocol or real-signal authorization.
 
-The PAT/PMT feasibility and transport filenames/blob syntax need joint Oob bench or contract review. Return any material seam change to Marshal. Console UI, graphics, broader source-format support, physical uplink, and multi-channel scheduling remain outside this scoped slice pending separate authorization.
+The PAT/PMT feasibility and transport filenames/blob syntax need joint Oob bench or contract review. Return any material seam change to Marshal. Console UI, graphics implementation, broader source-format support, physical uplink, EAS hardware attachment, and multi-channel scheduling remain outside this first slice pending separate authorization.

@@ -17,3 +17,4 @@
     - [002 — Program-feed continuity](architecture/sessions/002-feed-continuity.md)
     - [003 — Architecture scope and dependency order](architecture/sessions/003-roadmap-scoping.md)
     - [004 — Adversarial seam recovery and HD proof boundaries](architecture/sessions/004-adversarial-seam-recovery.md)
+    - [005 — Oob merged proposals and Downlink issue disposition](architecture/sessions/005-oob-merged-proposals.md)

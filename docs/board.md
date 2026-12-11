@@ -39,4 +39,4 @@ Claim an item by recording the responsible role, exact Downlink revision, and an
 
 Move a row only when its dependency and evidence state changes. Marshal or an authorized collaborator alone dispositions a gate. The GitHub Project's Readiness field mirrors this queue.
 
-Oob [HD issue #174](https://github.com/OnTheStruggleBus/oob-system/issues/174) and [input-shape bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) are on the [Oob-CHE board](https://github.com/users/OnTheStruggleBus/projects/3), in Backlog with evidence needed. Oob's own gate and ADR rules govern that work.
+Oob [HD issue #174](https://github.com/OnTheStruggleBus/oob-system/issues/174) and [input-shape bench #175](https://github.com/OnTheStruggleBus/oob-system/issues/175) are on the [Oob-CHE board](https://github.com/users/OnTheStruggleBus/projects/3), in Backlog with evidence needed. [Oob PR #176](https://github.com/OnTheStruggleBus/oob-system/pull/176) merged proposed docs; [session 005](architecture/sessions/005-oob-merged-proposals.md) records why no Downlink issue is closed by that merge. Oob's own gate and ADR rules govern its work.

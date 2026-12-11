@@ -2,8 +2,8 @@
 
 - **State:** Scoping draft for Marshal; no gate disposition or new feature authorization implied
 - **Date:** 2026-12-11
-- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect sessions 003](architecture/sessions/003-roadmap-scoping.md) and [004](architecture/sessions/004-adversarial-seam-recovery.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
-- **Source revisions:** Downlink `431081016aef77b7f5621ef12b2a613aae749fbd`; Oob `cdaa0a1f9f4ccde7b188f79fc046ddc58c358f92` (proposed ADR-006)
+- **Inputs:** [ADR-000](ADR-000-bootstrap.md), [proposed ADR-001](ADR-001-station-runtime.md), [station seam](architecture/seam-contract.md), [proposed HD seam extension](architecture/hd-hardware-seam-proposal.md), [architect sessions 003](architecture/sessions/003-roadmap-scoping.md), [004](architecture/sessions/004-adversarial-seam-recovery.md), and [005](architecture/sessions/005-oob-merged-proposals.md), [2001 station operations](research/2001-station-operations.md), and [HD/retired-hardware research](research/2001-2005-hd-hardware.md)
+- **Source revisions:** Initial scoping: Downlink `431081016aef77b7f5621ef12b2a613aae749fbd`, Oob `cdaa0a1f9f4ccde7b188f79fc046ddc58c358f92` (proposed ADR-006). Oob's merged docs at `09c835818f05ce1b67f3cc2e56261628167238ee` are reconciled in session 005; no input-shape or HD acceptance followed from the merge.
 
 ## Authorized outcome and planning limit
 

@@ -34,7 +34,9 @@ The [station-side seam contract](docs/architecture/seam-contract.md) is the sour
    cargo test --workspace
    ```
 
-These checks currently compile placeholder crates; they cannot establish Oob or receiver compatibility. Wire claims require reproducible fixture inputs, TS or transport captures, inspection results, and verdicts together under `lab/captures/` when experiments begin. Use self-authored or licensed media on an isolated lab path.
+These checks currently compile a provisional station scaffold; they cannot establish Oob or receiver compatibility. Wire claims require reproducible fixture inputs, TS or transport captures, inspection results, and verdicts together under `lab/captures/` when experiments begin. Use self-authored or licensed media on an isolated lab path.
+
+The [CI workflow](.github/workflows/ci.yml) runs these three bootstrap checks on pull requests and `main`. [Delivery status](docs/ci-and-delivery.md) records why no automated deployment is configured yet.
 
 ## Repository map
 

@@ -3,6 +3,7 @@
 - [Downlink](README.md)
 - [ADR-000 — Bootstrap and decision pattern](ADR-000-bootstrap.md)
 - [ADR-001 — Station runtime and feed continuity (proposed)](ADR-001-station-runtime.md)
+- [CI and delivery status](ci-and-delivery.md)
 - [Roadmap — PO scoping draft](roadmap.md)
 - [Work board — scoping draft](board.md)
 - [PM gate and dependency fit — adversarial handoff](pm-gate-fit.md)

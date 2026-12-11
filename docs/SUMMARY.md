@@ -5,6 +5,8 @@
 - [ADR-001 — Station runtime and feed continuity (proposed)](ADR-001-station-runtime.md)
 - [Roadmap — PO scoping draft](roadmap.md)
 - [Work board — scoping draft](board.md)
+- [Research](research/README.md)
+  - [2001 station operations, media, timing, and uplink](research/2001-station-operations.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
   - [Architecture sessions](architecture/sessions/README.md)

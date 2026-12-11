@@ -6,7 +6,7 @@ Downlink is the station-side sister of [Oob](https://github.com/OnTheStruggleBus
 
 This repository is at bootstrap. Its first cross-repo commitment is the [station-side seam contract](docs/architecture/seam-contract.md): Downlink produces a program feed, library metadata, and listings; it reads Oob's lineup and VCM mirror. The wire shapes and ownership are documented, while interoperability captures and implementations are still pending. Downlink numbers its own gates from G0. [ADR-001](docs/ADR-001-station-runtime.md) is proposed; ADR-002 through ADR-005 remain unassigned.
 
-The current [scoping roadmap](docs/roadmap.md) and [work board](docs/board.md) identify one-channel seam work and its decision holds. They do not disposition G0 or ADR-001.
+The current [scoping roadmap](docs/roadmap.md), [work board](docs/board.md), and [period station-operations research](docs/research/2001-station-operations.md) identify one-channel seam work, media and timing priorities, and decision holds. They do not disposition G0 or ADR-001.
 
 ## Repository map
 

@@ -1,0 +1,27 @@
+# Station-side seam contract
+
+This is Downlink's first cross-repo commitment, derived from Oob's proposed [ADR-006](https://github.com/OnTheStruggleBus/oob-system/blob/adr/batch-downlink-dcii-scope-correction/docs/ADR-006%20%E2%80%94%20Downlink%20Seam%20and%20Station%20Headend%20Split.md) and `docs/architecture/downlink-seam.md` in that Oob branch (read 2026-12-10). Changes to either side require explicit contract reconciliation. Downlink's internal architecture remains open.
+
+## 1. Program feed: Downlink → Oob
+
+Downlink emits UDP/GigE MPEG-2 Transport Stream with 188-byte packets and one PID set per virtual channel. Input TS carries PAT, video and audio PES packetized in elementary PIDs, and PCR in TS adaptation fields on the configured PCR PID. It omits PMT, CAT, and SI. Oob's `oob-mux` composes the PAT/PMT/CAT/SI of its downstream output. Downlink drives PCR; SEM may reclock downstream while software QAM honors it directly.
+
+The Oob binding names `virtual_channel_id`, `multicast_group`, `multicast_port`, `video_pid`, ordered `audio_pids`, `pcr_pid`, `transport_shape=ts_pat_plus_elementary_pids`, `codec_profile=mpeg2_mp_ml_480i`, `audio_codec_profile=ac3_192_384|mp2`, and optional `scte35_pid`. Oob validates MPEG-2 MP@ML 480i and AC-3 192–384 kbps or MP2 at ingest and audits starts, stops, and rejections. Downlink should emit conforming material; Oob remains the ingest authority. A TS/PID/PCR/codec capture is required before claiming interoperability.
+
+## 2. Library metadata: Downlink → Oob
+
+Downlink exposes read-only records with `item_id`, `title`, `duration_s`, `parental`, `content_type`, `artwork_refs[]`, and `library_etag`. Blob references resolve through the chosen transport. The record shape is common across `json_https_pull` (default, versioned OpenAPI), `file_drop_rsync`, and `ftp` (Tribune TMS-shaped; passive default, active opt-in and anonymous allowed per binding). Oob chooses the transport per binding and may keep a derived local-file TTL cache. Exact FTP filenames and blob URI syntax remain open pending capture.
+
+## 3. Listings: Downlink → Oob
+
+The schedule DB is authoritative in Downlink. Read-only listings records contain `channel_id`, `start_utc` (ISO-8601), `duration_s`, `program_id`, optional `episode_id`, `title`, `parental`, and `listings_etag`. They use the same three transport choices, selected independently from the library binding. Oob maps `channel_id` to its virtual channel and may keep a derived local-file TTL snapshot for VueGuide+ and Prevue fallback. Oob's Trafficking overlay may reconcile as-run state locally; it does not edit the Downlink schedule.
+
+For file-drop and FTP, the transfer root has `library/` and `schedule/` subtrees with manifest versions tied to their ETags. The exact on-disk layout remains a contract detail to settle with the first integration capture.
+
+## 4. Lineup mirror: Oob → Downlink
+
+Downlink pulls JSON/HTTPS `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` read-only. These carry the carrier and virtual-channel map, VCM revision/payload, and brand-skin slot metadata. The asset is supplied by Downlink; Oob owns the slot. This mirror is not an offline write path or one of the three sideband transports.
+
+## Ownership and evidence
+
+Downlink owns station configuration, library, schedule, program-feed production, and station Console work. Oob owns plant configuration, PSI/SI, modulator adapter, codec acceptance, interactive guides and Prevue renderer. Neither calls a write endpoint in the other repo. The initial evidence targets are program-feed TS dump plus metadata, JSON/HTTPS pull transcript, file-drop/rsync transcript, and passive anonymous FTP transcript. All four are pending at bootstrap.

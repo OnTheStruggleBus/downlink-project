@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/dl-dac", "crates/dl-mux", "crates/dl-mcp"]
+resolver = "2"

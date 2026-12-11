@@ -1,2 +1,31 @@
-# downlink-project
-The Downlink Project is a TV Station simulation platform designed to integrate with Oob System.
+# Downlink
+
+Downlink is the station-side sister of [Oob](https://github.com/OnTheStruggleBus/oob-system). It owns station scheduling, library metadata, and program-feed production; Oob owns the cable plant and interactive box guides.
+
+## Current state
+
+This repository is at bootstrap. Its first cross-repo commitment is the [station-side seam contract](docs/architecture/seam-contract.md): Downlink produces a program feed, library metadata, and listings; it reads Oob's lineup and VCM mirror. The wire shapes and ownership are documented, while interoperability captures and implementations are still pending. Downlink numbers its own gates from G0 and will decide its own ADR-001 through ADR-005.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Working rules and independent gate process |
+| [.github/agents/](.github/agents/README.md) | Nine station-side role briefs |
+| [docs/ADR-000-bootstrap.md](docs/ADR-000-bootstrap.md) | Bootstrap record and future ADR format |
+| [docs/architecture/seam-contract.md](docs/architecture/seam-contract.md) | First station-side seam commitment |
+| `crates/dl-dac/` | Station control-plane placeholder |
+| `crates/dl-mux/` | Schedule DB and sideband wire assembler placeholder |
+| `crates/dl-mcp/` | Master Control placeholder |
+
+## Build checks
+
+With Rust and Cargo installed, run:
+
+```sh
+cargo fmt --all -- --check
+cargo check --workspace
+cargo test --workspace
+```
+
+These crates currently compile as placeholders; passing checks does not establish wire compatibility. Read the [documentation book](docs/SUMMARY.md) before implementing a boundary or protocol change.

@@ -1,0 +1,10 @@
+# Downlink bootstrap facts. Oob facts remain authoritative on the plant side.
+project: Downlink
+gate_stack: independent; starts at G0
+adr_001_to_005: unassigned
+program_feed:
+  transport: UDP/GigE
+  packet_bytes: 188
+  shape: TS PAT plus elementary PIDs and PCR; no PMT CAT SI
+sideband_transports: [json_https_pull, file_drop_rsync, ftp]
+lineup_mirror: read-only pull from Oob

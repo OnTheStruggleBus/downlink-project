@@ -14,6 +14,7 @@ This repository is at bootstrap. Its first cross-repo commitment is the [station
 | [.github/agents/](.github/agents/README.md) | Nine station-side role briefs |
 | [docs/ADR-000-bootstrap.md](docs/ADR-000-bootstrap.md) | Bootstrap record and future ADR format |
 | [docs/architecture/seam-contract.md](docs/architecture/seam-contract.md) | First station-side seam commitment |
+| [docs/architecture/sessions/](docs/architecture/sessions/README.md) | Open architecture discussions and decisions to resolve |
 | `crates/dl-dac/` | Station control-plane placeholder |
 | `crates/dl-mux/` | Schedule DB and sideband wire assembler placeholder |
 | `crates/dl-mcp/` | Master Control placeholder |

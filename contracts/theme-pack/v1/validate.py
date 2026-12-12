@@ -10,17 +10,70 @@ import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
 
+try:
+    from jsonschema import Draft202012Validator
+except ImportError as exc:
+    raise SystemExit("install contracts/theme-pack/v1/requirements.txt before validating packs") from exc
+
 
 SAFE_PATH = re.compile(r"^(assets|slides)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$")
 MEDIA_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json"}
+MAX_MANIFEST_BYTES = 1 * 1024 * 1024
+MAX_JSON_BYTES = 1 * 1024 * 1024
+MAX_SVG_BYTES = 8 * 1024 * 1024
+MAX_FILE_BYTES = 256 * 1024 * 1024
+MAX_PACK_BYTES = 1024 * 1024 * 1024
+MAX_FILES = 1024
+HASH_CHUNK_BYTES = 1024 * 1024
+
+
+def schema_validator(name: str) -> Draft202012Validator:
+    schema = json.loads((Path(__file__).parent / name).read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+
+
+def schema_errors(validator: Draft202012Validator, document: object, label: str) -> list[str]:
+    return [f"{label} {error.json_path}: {error.message}" for error in validator.iter_errors(document)]
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(HASH_CHUNK_BYTES), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def kind_matches_media(kind: str, media_type: str) -> bool:
+    if kind == "raster":
+        return media_type.startswith("image/") and media_type != "image/svg+xml"
+    if kind == "vector":
+        return media_type == "image/svg+xml"
+    if kind == "font":
+        return media_type.startswith("font/") or media_type.startswith("application/font-") or media_type == "application/vnd.ms-fontobject"
+    return media_type.startswith(f"{kind}/")
 
 
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
+    if root.is_symlink() or not root.is_dir():
+        return ["pack root must be a real directory"]
+    manifest_path = root / "theme.json"
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        return ["theme.json must be a regular file"]
+    if manifest_path.stat().st_size > MAX_MANIFEST_BYTES:
+        return ["theme.json exceeds 1 MiB limit"]
     try:
-        manifest = json.loads((root / "theme.json").read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         return [f"theme.json: {exc}"]
+    manifest_validator = schema_validator("theme.schema.json")
+    sidecar_validator = schema_validator("slide.schema.json")
+    aesthetic_validator = schema_validator("aesthetic.schema.json")
+    errors.extend(schema_errors(manifest_validator, manifest, "theme.json"))
+    if errors:
+        return errors
     if manifest.get("schema_version") != "1.0.0":
         errors.append("unsupported schema_version")
     if manifest.get("metadata", {}).get("pack_kind") != "theme":
@@ -35,6 +88,8 @@ def validate(root: Path) -> list[str]:
             seen.add(value)
 
     files = manifest.get("files", [])
+    if len(files) > MAX_FILES:
+        return [f"file inventory exceeds {MAX_FILES} entries"]
     assets = manifest.get("assets", [])
     slides = manifest.get("slides", [])
     bindings = manifest.get("bindings", [])
@@ -54,6 +109,8 @@ def validate(root: Path) -> list[str]:
     if manifest.get("metadata", {}).get("origin_kind") == "generator" and not manifest["metadata"].get("generator_version"):
         errors.append("generator_version required for generated pack")
 
+    total_bytes = manifest_path.stat().st_size
+    file_records = {record["path"]: record for record in files}
     for record in files:
         path = record["path"]
         if not SAFE_PATH.fullmatch(path) or any(part in (".", "..") for part in path.split("/")):
@@ -63,14 +120,27 @@ def validate(root: Path) -> list[str]:
         if not target.is_file() or target.is_symlink() or any(p.is_symlink() for p in target.parents if p == root or root in p.parents):
             errors.append(f"missing, non-file, or symlink payload: {path}")
             continue
-        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        size = target.stat().st_size
+        total_bytes += size
+        if size > MAX_FILE_BYTES:
+            errors.append(f"payload exceeds 256 MiB limit: {path}")
+            continue
+        if target.suffix.lower() == ".svg" and size > MAX_SVG_BYTES:
+            errors.append(f"SVG exceeds 8 MiB limit: {path}")
+            continue
+        if target.suffix.lower() == ".json" and size > MAX_JSON_BYTES:
+            errors.append(f"JSON payload exceeds 1 MiB limit: {path}")
+            continue
+        digest = sha256_file(target)
         if digest != record["sha256"]:
             errors.append(f"SHA-256 mismatch: {path}")
         expected_type = MEDIA_TYPES.get(target.suffix.lower()) or mimetypes.guess_type(path)[0]
         if expected_type and record["media_type"] != expected_type:
             errors.append(f"media type mismatch: {path}")
-        if target.suffix.lower() == ".png" and not target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
-            errors.append(f"invalid PNG signature: {path}")
+        if target.suffix.lower() == ".png":
+            with target.open("rb") as stream:
+                if stream.read(8) != b"\x89PNG\r\n\x1a\n":
+                    errors.append(f"invalid PNG signature: {path}")
         if target.suffix.lower() == ".svg":
             try:
                 if ET.parse(target).getroot().tag != "{http://www.w3.org/2000/svg}svg":
@@ -78,13 +148,25 @@ def validate(root: Path) -> list[str]:
             except ET.ParseError:
                 errors.append(f"invalid SVG XML: {path}")
 
-    actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if (p.is_file() or p.is_symlink()) and p != root / "theme.json"}
+    if total_bytes > MAX_PACK_BYTES:
+        errors.append("pack exceeds 1 GiB limit")
+    actual = set()
+    for p in root.rglob("*"):
+        if (p.is_file() or p.is_symlink()) and p != manifest_path:
+            actual.add(p.relative_to(root).as_posix())
+            if len(actual) > MAX_FILES:
+                errors.append(f"pack exceeds {MAX_FILES} files")
+                break
     if actual != file_paths:
         errors.append(f"inventory mismatch: missing={sorted(file_paths - actual)}, extra={sorted(actual - file_paths)}")
 
     for asset in assets:
         if asset["path"] not in file_paths:
             errors.append(f"asset path absent from inventory: {asset['id']}")
+        else:
+            media_type = file_records[asset["path"]]["media_type"]
+            if not kind_matches_media(asset["kind"], media_type):
+                errors.append(f"asset kind/media type mismatch: {asset['id']}")
         if asset["kind"] == "font" and asset["id"] not in manifest.get("typography", {}).get("fonts", []):
             errors.append(f"font absent from typography: {asset['id']}")
     for font_id in manifest.get("typography", {}).get("fonts", []):
@@ -141,10 +223,22 @@ def validate(root: Path) -> list[str]:
         used_sidecars.add(sidecar_path)
         if sidecar_path not in file_paths:
             errors.append(f"slide sidecar absent from inventory: {sidecar_path}")
+            continue
+        sidecar_file = root / sidecar_path
+        if not sidecar_file.is_file() or sidecar_file.is_symlink() or any(p.is_symlink() for p in sidecar_file.parents if p == root or root in p.parents):
+            errors.append(f"unsafe slide sidecar file: {sidecar_path}")
+            continue
         if not image or image.get("kind") != "raster" or not image["path"].startswith("slides/") or not image["path"].endswith(".png") or sidecar_path != image["path"][:-4] + ".json":
             errors.append(f"slide PNG and sidecar mismatch: {slide['id']}")
         try:
-            sidecar = json.loads((root / sidecar_path).read_text(encoding="utf-8"))
+            if sidecar_file.stat().st_size > MAX_JSON_BYTES:
+                errors.append(f"slide sidecar exceeds 1 MiB: {sidecar_path}")
+                continue
+            sidecar = json.loads(sidecar_file.read_text(encoding="utf-8"))
+            shape_errors = schema_errors(sidecar_validator, sidecar, sidecar_path)
+            errors.extend(shape_errors)
+            if shape_errors:
+                continue
             if sidecar.get("id") != slide["id"] or sidecar.get("image_asset_id") != slide["image_asset_id"]:
                 errors.append(f"slide sidecar reference mismatch: {slide['id']}")
             audio_id = sidecar.get("audio_asset_id")
@@ -158,7 +252,15 @@ def validate(root: Path) -> list[str]:
             errors.append("aesthetic_path must reference inventoried slides/aesthetic.json")
         else:
             try:
-                json.loads((root / aesthetic_path).read_text(encoding="utf-8"))
+                aesthetic_file = root / aesthetic_path
+                if not aesthetic_file.is_file() or aesthetic_file.is_symlink() or any(p.is_symlink() for p in aesthetic_file.parents if p == root or root in p.parents):
+                    errors.append("unsafe aesthetic file")
+                    return errors
+                if aesthetic_file.stat().st_size > MAX_JSON_BYTES:
+                    errors.append("aesthetic file exceeds 1 MiB")
+                else:
+                    aesthetic = json.loads(aesthetic_file.read_text(encoding="utf-8"))
+                    errors.extend(schema_errors(aesthetic_validator, aesthetic, aesthetic_path))
             except (OSError, ValueError) as exc:
                 errors.append(f"aesthetic file unreadable: {exc}")
     return errors

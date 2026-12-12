@@ -11,6 +11,8 @@ The Oob architect and PO first flagged missing per-surface style semantics, prom
 
 The self-authored example passes the package validator. Negative checks cover digest and path failures, style and role references, generator provenance, binding/sequence conflicts, and video duration mismatch. JSON syntax and `git diff --check` pass. A full Draft 2020-12 schema validation run and an Oob generator → Downlink designer → Oob importer roundtrip remain integration evidence.
 
+After the owner acceptance, an adversarial PR review found that the reference checker could report success for schema-invalid metadata or a video asset backed by SVG, and could read an unbounded asset into memory. The Downlink follow-up adds Draft 2020-12 shape validation, kind/media checks, streaming hashes, explicit import limits, and a CI job with negative tests. This local contract check does not establish the Oob generator → designer → Oob importer roundtrip.
+
 ## Handoff
 
 Oob architect and PO update Oob ADR-011/013 and the seam note to describe the wrapper, typed `extensions.oob`, migration, and exact Downlink revision they adopt. Oob QA validates the three sample packs and captures a real roundtrip before an interoperability claim. Downlink PO separately scopes any Art Director implementation. The four-wire G0 evidence packet and gate status remain separate.

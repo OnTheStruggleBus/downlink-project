@@ -7,6 +7,7 @@
 - [Roadmap — PO scoping draft](roadmap.md)
 - [Work board — scoping draft](board.md)
 - [PM gate and dependency fit — adversarial handoff](pm-gate-fit.md)
+- [G0 preparation — seam review and evidence packet](g0-preparation.md)
 - [Research](research/README.md)
   - [2001 station operations, media, timing, and uplink](research/2001-station-operations.md)
   - [2001–2005 HD and retired hardware](research/2001-2005-hd-hardware.md)
@@ -23,3 +24,4 @@
     - [004 — Adversarial seam recovery and HD proof boundaries](architecture/sessions/004-adversarial-seam-recovery.md)
     - [005 — Oob merged proposals and Downlink issue disposition](architecture/sessions/005-oob-merged-proposals.md)
     - [006 — Accepted Oob SD seam and remaining evidence](architecture/sessions/006-accepted-sd-seam.md)
+    - [007 — Oob PR #178 cross-repo theme and Console review](architecture/sessions/007-theme-pack-pr178.md)

@@ -1,0 +1,36 @@
+{
+  "status": "planned; no media or transport stream captured",
+  "custody": "self-authored synthetic SD video and audio only",
+  "duration_s": 10,
+  "virtual_channel_id": 1,
+  "pat_program_number": 1,
+  "video": {
+    "pid": "0x0100",
+    "codec_profile": "mpeg2_mp_ml_480i"
+  },
+  "audio": {
+    "pids": ["0x0101"],
+    "codec_profile": "ac3_192_384",
+    "bitrate_kbps": 192
+  },
+  "pcr_pid": "0x0100",
+  "fixtures": [
+    {
+      "name": "pat-sentinel-no-pmt.ts",
+      "pat_program_map_pid": "0x1FF9",
+      "pmt_present": false,
+      "expected_local_shape": "accepted SD input shape",
+      "oob_verdict": "pending capture"
+    },
+    {
+      "name": "pat-plus-pmt.ts",
+      "pat_program_map_pid": "0x0102",
+      "pmt_present": true,
+      "expected_local_shape": "complete PAT+PMT negative control",
+      "oob_verdict": "pending Oob issue 175 rule correction and capture"
+    }
+  ],
+  "source_generation_command": null,
+  "source_sha256": null,
+  "capture_sha256": null
+}

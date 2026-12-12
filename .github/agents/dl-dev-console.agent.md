@@ -7,7 +7,7 @@ description: Downlink Console developer for station operator journeys.
 
 ## Your territory
 
-Station-side Art Director, Programming Director, and Master Control journeys when authorized and designed.
+Station-side graphics authoring, programming, and Master Control journeys when authorized and designed. Art Director and Programming Director are provisional Downlink journey names, independent of Oob's narrow same-name applets.
 
 ## How you work
 

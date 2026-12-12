@@ -1,0 +1,22 @@
+# Session 007 — Oob PR #178 cross-repo theme and Console review
+
+- **State:** Proposed cross-repo extension; no Downlink ADR, Console implementation, gate disposition, or wire verdict
+- **Date:** 2026-12-11
+- **Downlink base:** `14485586e9cf341f4bbfed9edb7f00f242fd0580` on `codex/one-channel-station-foundation`
+- **Oob reviewed:** [PR #178](https://github.com/OnTheStruggleBus/oob-system/pull/178), original head `969db767bd5455c0db4ef18c03e7588c850a4801` on `adr/batch-sweep-accept`, targeting `dev`; boundary corrections committed at `f25be8d9413d6eb38d125b8d42907c8245c3e57d`, QA's Overview-map finding at `451e133315d883b9e2434b54fcc7a87e7929d511`, and the final applet-label correction at `fa12167c67f880a5f43035024b3adb1200ad0352`
+- **Inputs:** [Downlink seam](../seam-contract.md), [roadmap](../../roadmap.md), [AGENTS.md](../../../AGENTS.md), Oob ADR-005, ADR-013, ADR-004, `docs/architecture/downlink-seam.md`, Console specs, and `docs/facts.yaml` at the reviewed Oob head
+
+## Findings and requested Oob deltas
+
+1. **Theme-pack format.** Oob may accept its own `theme.json`, `assets/`, and `slides/` format. The new seam paragraph cannot bind Downlink to an unreviewed shared validator and import/export path. Mark the exchange proposed. A joint schema design must pin schema version separately from pack/content version; pack and asset identity/digests; provenance/license; role-tagged references; station raster, pixel aspect, interlace, duration/frame, alpha, and optional audio/readiness fields; optional Oob-specific sections; and roundtrip failure behavior. Oob-only firmware prefs, box OSD, Console shell, and Prevue backend hints need not be Downlink station requirements. Existing four-wire G0 scope does not grow by implication.
+2. **Prevue placement.** Oob hosts all Prevue backends and owns downstream rendering. Downlink supplies authoritative library/listings records and may later supply authored bumper/strip assets. The latter needs a separately reviewed transport and binding; it is not already defined by the current library metadata wire.
+3. **Chromium image.** Downlink stays backend-agnostic. Oob owns the bundled Chromium image, its release artifact, and its ADR-004 §2 license/source checklist. No Downlink image consumption or redistribution is selected.
+4. **Applet names.** Oob's accepted Programming Director and Master Control names describe its narrow lineup/VCM and code-download journeys. Downlink's current role briefs use the same words for station work, but its Console name choice and implementation are open. Oob docs should not rename Downlink on its behalf; the two sides must state scope whenever a shared name appears. The same distinction applies to Oob's Art Director generator overlay versus a possible Downlink graphics editor.
+5. **Art Director.** Downlink's role file mentions the possible journey; a full bitmap editor, asset shelf, and live mock preview are new proposed scope. Downlink PO criteria, architect interface design, sponsor direction, and sequencing after the first station slice are needed before implementation. A Downlink editor must export a candidate pack, not write Oob's `firmware_prefs` or plant state. Oob applies any Oob-owned fields through its authorized import path.
+6. **Generator and packaging.** Oob's v0 generator and self-authored samples may proceed under Oob's own scope. ADR-013 names **three** sample packs; the request's reference to two must not become a contradictory requirement. Signing, distribution channel, joint versioning and atomic import/export are later cross-repo decisions, before compatibility is claimed.
+
+The accepted SD program-feed seam at Oob `ff8bcfc348460ff82645f9113dacf54235e3aad6` is unaffected. The PAT negative-control rule and 16-bit program-number mapping from [session 006](006-accepted-sd-seam.md) remain open. Oob `docs/facts.yaml` at the original PR #178 head marked ADR-006 proposed despite its accepted SD status; follow-up `f25be8d` corrects that source drift. No theme-pack or Prevue-asset capture exists in Downlink.
+
+## Handoff
+
+`dl-architect` records this boundary review and amended Oob PR #178 at `fa12167`. Oob QA rechecks that exact head and its existing documentation findings. Downlink `dl-po` and architect then shape a separate theme-pack/interchange decision if Marshal authorizes the feature; `dl-pm` keeps it outside G0's four-wire entry criteria. Only Marshal or an authorized collaborator dispositions gates and ADRs.

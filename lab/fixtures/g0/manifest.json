@@ -1,0 +1,68 @@
+{
+  "status": "planned inputs; no media, TS, transport transcript, or Oob verdict captured",
+  "custody": "self-authored synthetic content only; no broadcaster or box data",
+  "station_fixture_revision": "g0-example-r1",
+  "item_id": "g0-self-authored-item-1",
+  "program_id": "g0-self-authored-program-1",
+  "channel_id": "g0-channel-1",
+  "library_etag": "g0-example-r1-library",
+  "listings_etag": "g0-example-r1-listings",
+  "program_feed": {
+    "duration_s": 10,
+    "virtual_channel_id": 1,
+    "pat_program_number": 1,
+    "video_pid": "0x0100",
+    "video_codec_profile": "mpeg2_mp_ml_480i",
+    "audio_pids": ["0x0101"],
+    "audio_codec_profile": "ac3_192_384",
+    "audio_bitrate_kbps": 192,
+    "pcr_pid": "0x0100",
+    "pat_max_interval_ms": 100,
+    "pcr_max_interval_ms": 40
+  },
+  "ts_controls": [
+    {
+      "name": "pat-sentinel-no-pmt.ts",
+      "pat_program_map_pid": "0x1FF9",
+      "pmt_present": false,
+      "expected_local_shape": "accepted SD input shape",
+      "oob_verdict": "pending capture"
+    },
+    {
+      "name": "pat-plus-pmt.ts",
+      "pat_program_map_pid": "0x0102",
+      "pmt_present": true,
+      "expected_local_shape": "complete PAT+PMT negative control",
+      "oob_verdict": "pending Oob issue 175 rule correction and capture"
+    }
+  ],
+  "library_record": {
+    "item_id": "g0-self-authored-item-1",
+    "title": "G0 Synthetic Loop",
+    "duration_s": 10,
+    "parental": "G",
+    "content_type": "promo",
+    "artwork_refs": ["g0-authored-card"],
+    "library_etag": "g0-example-r1-library"
+  },
+  "listings_record": {
+    "channel_id": "g0-channel-1",
+    "start_utc": "2026-12-11T12:00:00Z",
+    "duration_s": 10,
+    "program_id": "g0-self-authored-program-1",
+    "title": "G0 Synthetic Loop",
+    "parental": "G",
+    "listings_etag": "g0-example-r1-listings"
+  },
+  "sideband_transports_to_capture_independently": ["json_https_pull", "file_drop_rsync", "ftp_passive_anonymous"],
+  "lineup_mirror_expectation": {
+    "methods": ["GET /lineup", "GET /vcm", "GET /brand-skin/slot"],
+    "channel_id": "g0-channel-1",
+    "virtual_channel_id": 1,
+    "healthy_and_stale_or_unavailable": true,
+    "oob_revision": "record exact revision at capture"
+  },
+  "generation_command": "FEED-1/MEDIA-1 decision pending; save exact self-authored source and TS construction commands before execution",
+  "source_sha256": "pending generation",
+  "capture_sha256": "pending capture"
+}

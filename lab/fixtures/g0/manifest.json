@@ -4,6 +4,12 @@
   "station_fixture_revision": "g0-example-r1",
   "item_id": "g0-self-authored-item-1",
   "program_id": "g0-self-authored-program-1",
+  "expected_program_library_links": [
+    {
+      "program_id": "g0-self-authored-program-1",
+      "item_id": "g0-self-authored-item-1"
+    }
+  ],
   "channel_id": "g0-channel-1",
   "library_etag": "g0-example-r1-library",
   "listings_etag": "g0-example-r1-listings",

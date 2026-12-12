@@ -9,3 +9,9 @@ program_feed:
   shape: TS PAT plus elementary PIDs and PCR; no PMT CAT SI
 sideband_transports: [json_https_pull, file_drop_rsync, ftp]
 lineup_mirror: read-only pull from Oob
+theme_asset_contract:
+  schema_version: 1.0.0
+  design_status: accepted by Marshal 2026-12-12
+  reviewed_content_revision: 83d9dd5a332ec620355b73860875839902cd4fab
+  oob_adoption: pending
+  interoperability_evidence: pending

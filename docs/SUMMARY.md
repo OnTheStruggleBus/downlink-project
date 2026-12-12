@@ -17,7 +17,7 @@
   - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
   - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
-  - [Joint theme and asset pack contract, version 1 draft](architecture/theme-asset-contract.md)
+  - [Joint theme and asset pack contract, version 1](architecture/theme-asset-contract.md)
   - [Architecture sessions](architecture/sessions/README.md)
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)
     - [002 — Program-feed continuity](architecture/sessions/002-feed-continuity.md)
@@ -26,3 +26,4 @@
     - [005 — Oob merged proposals and Downlink issue disposition](architecture/sessions/005-oob-merged-proposals.md)
     - [006 — Accepted Oob SD seam and remaining evidence](architecture/sessions/006-accepted-sd-seam.md)
     - [007 — Oob PR #178 cross-repo theme and Console review](architecture/sessions/007-theme-pack-pr178.md)
+    - [008 — Joint theme and asset v1 acceptance review](architecture/sessions/008-theme-asset-v1-review.md)

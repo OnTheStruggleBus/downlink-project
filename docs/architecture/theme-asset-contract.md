@@ -1,10 +1,10 @@
-# Joint theme and asset pack contract, version 1 draft
+# Joint theme and asset pack contract, version 1
 
-- **State:** Owner-directed Downlink draft for Oob adoption; cross-repo review and acceptance pending. It does not add a G0 wire or authorize a Console applet.
+- **State:** Accepted as a design by Marshal on 2026-12-12, in this session, for the reviewed content at Downlink `83d9dd5a332ec620355b73860875839902cd4fab`. Oob architect and Oob PO reviewed that revision and reported no remaining design blocker. This acceptance does not add a G0 wire, authorize a Console applet, or claim interoperable implementation.
 - **Source:** `contracts/theme-pack/v1/` in this repository. Oob should consume an exact Downlink commit, then record the adopted schema version and revision in its seam note. A branch name alone is not a stable pin.
-- **Oob baseline:** [ADR-013 and its seam note at merged PR #178](https://github.com/OnTheStruggleBus/oob-system/commit/9d436b0ba17dd858af1f198e40ac9902ccb766b1). This draft keeps `theme.json`, `assets/`, `slides/`, `metadata.pack_kind: "theme"`, named asset roles, surface bindings, and the optional callsign slot.
+- **Oob baseline:** [ADR-013 and its seam note at merged PR #178](https://github.com/OnTheStruggleBus/oob-system/commit/9d436b0ba17dd858af1f198e40ac9902ccb766b1). This contract keeps `theme.json`, `assets/`, `slides/`, `metadata.pack_kind: "theme"`, named asset roles, surface bindings, and the optional callsign slot.
 
-## Decision proposed
+## Decision
 
 A theme pack is a directory. Its root contains `theme.json`; payloads live under `assets/` and `slides/`. `theme.schema.json` validates the manifest, and `slide.schema.json` validates each slide sidecar. `schema_version` identifies the interchange shape; `metadata.version` identifies the pack content revision; `metadata.generator_version` identifies the Oob generator that produced it, when applicable. All three are separate. The only schema version this directory defines is `1.0.0`.
 
@@ -14,7 +14,7 @@ The shared layer contains identity, palette, typography, per-surface styles, a c
 
 `slides/` contains PNG images and same-stem JSON sidecars; `slides/aesthetic.json` is optional. Each sidecar declares a content type, a target-independent rational duration in seconds (`num` / `den`), and the matching image asset. Renderers convert the duration to their frame rate by rounding to the nearest frame, with half frames rounded up and a minimum of one frame. `aesthetic.json` can state a claimed palette profile, fonts, interlace, and scanline intent; validation checks its shape, not rendered fidelity. The `slides` catalog references every sidecar explicitly.
 
-Oob's ADR-013 currently describes `backend_hints` as a top-level manifest section. Under this joint draft, Oob moves that section into `extensions.oob.backend_hints`; its firmware, box OSD, and Console shell fields also belong in `extensions.oob`. Existing Oob-only packs need an explicit migration when Oob adopts v1. Oob's three planned sample packs should be regenerated or migrated and validated against the pinned Downlink revision.
+Oob's ADR-013 currently describes `backend_hints` as a top-level manifest section. Under this joint contract, Oob moves that section into `extensions.oob.backend_hints`; its firmware, box OSD, and Console shell fields also belong in `extensions.oob`. Existing Oob-only packs need an explicit migration when Oob adopts v1. Oob's three planned sample packs should be regenerated or migrated and validated against the pinned Downlink revision.
 
 The common surface vocabulary is `boot_splash`, `box_osd`, `prevue`, `console_shell`, and `station_graphics`. The initial shared asset roles are `boot_splash`, `channel_logo`, `channel_bug`, `station_id`, `prevue_bumper`, `prevue_promo`, `console_wallpaper`, `osd_tone`, and `bumper`. A consumer implements only its surfaces and roles; unknown names are preserved. Each active surface has one `styles` entry: `palette_roles` maps renderer color tokens such as `background`, `foreground`, and `accent` to names in the pack palette; `font_asset_ids` and `fallback_chain` select its typography. The renderer defines how those tokens are drawn. Missing tokens fall back to renderer defaults rather than another surface's style.
 
@@ -42,4 +42,4 @@ The alternative was to let each repo evolve a private manifest and translate at 
 
 ## Handoff
 
-Oob architect and PO review this contract against ADR-011 and ADR-013; Oob records its envelope layout and a typed `extensions.oob` schema for the four backend hints and other Oob-owned fields. Oob QA then validates the generator and three sample packs against a pinned Downlink revision and checks a generated pack through designer export and Oob import. Downlink PO defines any Art Director outcome and timing separately. Marshal or an authorized collaborator dispositions this design; product roundtrip and renderer compatibility require their own evidence. No gate or ADR is accepted by this note alone.
+Oob architect and PO reviewed this contract against ADR-011 and ADR-013, as recorded in [session 008](sessions/008-theme-asset-v1-review.md). Oob now records its envelope layout and a typed `extensions.oob` schema for the four backend hints and other Oob-owned fields. Oob QA then validates the generator and three sample packs against a pinned Downlink revision and checks a generated pack through designer export and Oob import. Downlink PO defines any Art Director outcome and timing separately. Product roundtrip and renderer compatibility require their own evidence; G0 remains open.

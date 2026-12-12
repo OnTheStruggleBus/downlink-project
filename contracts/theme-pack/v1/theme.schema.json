@@ -4,12 +4,12 @@
   "title": "Oob–Downlink theme pack manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "metadata", "identity", "palette", "typography", "files", "assets", "slides", "bindings"],
+  "required": ["schema_version", "metadata", "identity", "palette", "typography", "styles", "files", "assets", "slides", "bindings", "sequences"],
   "properties": {
     "schema_version": {"const": "1.0.0"},
     "metadata": {
       "type": "object", "additionalProperties": false,
-      "required": ["pack_kind", "id", "name", "author", "license", "version", "created_at"],
+      "required": ["pack_kind", "id", "name", "author", "license", "version", "created_at", "origin_kind"],
       "properties": {
         "pack_kind": {"const": "theme"},
         "id": {"$ref": "#/$defs/id"},
@@ -19,12 +19,14 @@
         "source": {"type": "string", "minLength": 1},
         "version": {"$ref": "#/$defs/version"},
         "created_at": {"type": "string", "format": "date-time"},
+        "origin_kind": {"enum": ["manual", "generator"]},
         "generator_version": {"$ref": "#/$defs/version"}
-      }
+      },
+      "allOf": [{"if": {"properties": {"origin_kind": {"const": "generator"}}}, "then": {"required": ["generator_version"]}}]
     },
     "identity": {
       "type": "object", "additionalProperties": false,
-      "required": ["operator_name", "callsign_slot", "era"],
+      "required": ["operator_name", "era"],
       "properties": {
         "operator_name": {"type": "string"},
         "callsign_slot": {"type": "string"},
@@ -39,6 +41,18 @@
       "properties": {
         "fonts": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
         "fallback_chain": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "styles": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["surface", "palette_roles", "font_asset_ids", "fallback_chain"],
+        "properties": {
+          "surface": {"$ref": "#/$defs/id"},
+          "palette_roles": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/id"}},
+          "font_asset_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+          "fallback_chain": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
       }
     },
     "files": {
@@ -102,6 +116,22 @@
           "surface": {"$ref": "#/$defs/id"},
           "role": {"$ref": "#/$defs/id"},
           "asset_id": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "sequences": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["surface", "role", "repeat", "items"],
+        "properties": {
+          "surface": {"$ref": "#/$defs/id"},
+          "role": {"$ref": "#/$defs/id"},
+          "repeat": {"enum": ["loop", "once"]},
+          "items": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["asset_id", "duration"],
+            "properties": {"asset_id": {"$ref": "#/$defs/id"}, "duration": {"$ref": "#/$defs/ratio"}}
+          }}
         }
       }
     },

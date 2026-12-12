@@ -7,6 +7,7 @@ import mimetypes
 import re
 import sys
 import xml.etree.ElementTree as ET
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -37,12 +38,21 @@ def validate(root: Path) -> list[str]:
     assets = manifest.get("assets", [])
     slides = manifest.get("slides", [])
     bindings = manifest.get("bindings", [])
+    styles = manifest.get("styles", [])
+    sequences = manifest.get("sequences", [])
     unique(files, lambda x: x["path"].casefold(), "file path")
     unique(assets, lambda x: x["id"], "asset ID")
     unique(slides, lambda x: x["id"], "slide ID")
     unique(bindings, lambda x: (x["surface"], x["role"]), "binding")
+    unique(styles, lambda x: x["surface"], "surface style")
+    unique(sequences, lambda x: (x["surface"], x["role"]), "sequence")
     file_paths = {record["path"] for record in files}
     asset_by_id = {record["id"]: record for record in assets}
+    palette = manifest.get("palette", {})
+    font_ids = set(manifest.get("typography", {}).get("fonts", []))
+    style_surfaces = {style["surface"] for style in styles}
+    if manifest.get("metadata", {}).get("origin_kind") == "generator" and not manifest["metadata"].get("generator_version"):
+        errors.append("generator_version required for generated pack")
 
     for record in files:
         path = record["path"]
@@ -81,8 +91,43 @@ def validate(root: Path) -> list[str]:
         if asset_by_id.get(font_id, {}).get("kind") != "font":
             errors.append(f"font reference unresolved: {font_id}")
     for binding in bindings:
-        if binding["asset_id"] not in asset_by_id:
+        asset = asset_by_id.get(binding["asset_id"])
+        if not asset:
             errors.append(f"binding asset unresolved: {binding['asset_id']}")
+        elif binding["role"] not in asset["role_tags"]:
+            errors.append(f"binding role absent from asset tags: {binding['asset_id']}")
+        if binding["surface"] not in style_surfaces:
+            errors.append(f"binding surface lacks style: {binding['surface']}")
+    binding_keys = {(binding["surface"], binding["role"]) for binding in bindings}
+    for style in styles:
+        for color_name in style["palette_roles"].values():
+            if color_name not in palette:
+                errors.append(f"style palette reference unresolved: {style['surface']}/{color_name}")
+        for font_id in style["font_asset_ids"]:
+            if font_id not in font_ids:
+                errors.append(f"style font reference unresolved: {style['surface']}/{font_id}")
+    for sequence in sequences:
+        key = (sequence["surface"], sequence["role"])
+        if key in binding_keys:
+            errors.append(f"binding and sequence conflict: {key}")
+        if sequence["surface"] not in style_surfaces:
+            errors.append(f"sequence surface lacks style: {sequence['surface']}")
+        for item in sequence["items"]:
+            asset = asset_by_id.get(item["asset_id"])
+            if not asset:
+                errors.append(f"sequence asset unresolved: {item['asset_id']}")
+            elif sequence["role"] not in asset["role_tags"]:
+                errors.append(f"sequence role absent from asset tags: {item['asset_id']}")
+            if asset and asset["kind"] == "video":
+                technical = asset["technical"]
+                rate = technical["frame_rate"]
+                try:
+                    native = Fraction(technical["duration_frames"] * rate["den"], rate["num"])
+                    chosen = Fraction(item["duration"]["num"], item["duration"]["den"])
+                    if chosen != native:
+                        errors.append(f"video sequence duration differs from native duration: {item['asset_id']}")
+                except (KeyError, TypeError, ZeroDivisionError):
+                    errors.append(f"invalid video timing: {item['asset_id']}")
 
     used_sidecars = set()
     for slide in slides:

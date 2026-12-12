@@ -3,13 +3,13 @@
   "title": "Oob–Downlink authored slide sidecar v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "content_type", "image_asset_id", "duration_frames"],
+  "required": ["schema_version", "id", "content_type", "image_asset_id", "duration"],
   "properties": {
     "schema_version": {"const": "1.0.0"},
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
     "content_type": {"enum": ["channel_bug", "station_id", "channel_logo", "ident_card", "commercial_in", "commercial_out", "show_in", "show_out", "technical_difficulty", "standby", "emergency_overlay", "test_pattern"]},
     "image_asset_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
-    "duration_frames": {"type": "integer", "minimum": 1},
+    "duration": {"type": "object", "additionalProperties": false, "required": ["num", "den"], "properties": {"num": {"type": "integer", "minimum": 1}, "den": {"type": "integer", "minimum": 1}}},
     "text": {"type": "string"},
     "audio_asset_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
     "extensions": {"type": "object", "additionalProperties": {"type": "object"}}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Oob–Downlink optional aesthetic claim v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "palette_profile", "intended_fonts", "interlace", "scanlines"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "palette_profile": {"type": "string", "minLength": 1},
+    "intended_fonts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "interlace": {"type": "boolean"},
+    "scanlines": {"type": "boolean"},
+    "extensions": {"type": "object", "additionalProperties": {"type": "object"}}
+  }
+}

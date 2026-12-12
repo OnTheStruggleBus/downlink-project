@@ -17,6 +17,7 @@
   - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
   - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
+  - [Joint theme and asset pack contract, version 1 draft](architecture/theme-asset-contract.md)
   - [Architecture sessions](architecture/sessions/README.md)
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)
     - [002 — Program-feed continuity](architecture/sessions/002-feed-continuity.md)

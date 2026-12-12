@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:downlink:oob:theme-pack:v1:theme",
+  "title": "Oob–Downlink theme pack manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "metadata", "identity", "palette", "typography", "files", "assets", "slides", "bindings"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pack_kind", "id", "name", "author", "license", "version", "created_at"],
+      "properties": {
+        "pack_kind": {"const": "theme"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "author": {"type": "string", "minLength": 1},
+        "license": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "version": {"$ref": "#/$defs/version"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "generator_version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operator_name", "callsign_slot", "era"],
+      "properties": {
+        "operator_name": {"type": "string"},
+        "callsign_slot": {"type": "string"},
+        "era": {"type": "string", "minLength": 1},
+        "region": {"type": "string"}
+      }
+    },
+    "palette": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"}},
+    "typography": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fonts", "fallback_chain"],
+      "properties": {
+        "fonts": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+        "fallback_chain": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "files": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "sha256", "media_type"],
+        "properties": {
+          "path": {"$ref": "#/$defs/path"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "media_type": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "assets": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "path", "kind", "role_tags", "source", "license", "technical"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "path": {"$ref": "#/$defs/path"},
+          "kind": {"enum": ["raster", "vector", "font", "audio", "video"]},
+          "role_tags": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+          "source": {"type": "string", "minLength": 1},
+          "license": {"type": "string", "minLength": 1},
+          "technical": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "width_px": {"type": "integer", "minimum": 1},
+              "height_px": {"type": "integer", "minimum": 1},
+              "pixel_aspect_ratio": {"$ref": "#/$defs/ratio"},
+              "scan": {"enum": ["progressive", "interlaced_top_first", "interlaced_bottom_first"]},
+              "alpha": {"type": "boolean"},
+              "frame_rate": {"$ref": "#/$defs/ratio"},
+              "duration_frames": {"type": "integer", "minimum": 1},
+              "audio_codec": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "allOf": [
+          {"if": {"properties": {"kind": {"const": "raster"}}}, "then": {"properties": {"technical": {"required": ["width_px", "height_px", "pixel_aspect_ratio", "scan", "alpha"]}}}},
+          {"if": {"properties": {"kind": {"const": "video"}}}, "then": {"properties": {"technical": {"required": ["width_px", "height_px", "pixel_aspect_ratio", "scan", "frame_rate", "duration_frames", "audio_codec"]}}}}
+        ]
+      }
+    },
+    "slides": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "image_asset_id", "sidecar_path"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "image_asset_id": {"$ref": "#/$defs/id"},
+          "sidecar_path": {"$ref": "#/$defs/path"}
+        }
+      }
+    },
+    "bindings": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["surface", "role", "asset_id"],
+        "properties": {
+          "surface": {"$ref": "#/$defs/id"},
+          "role": {"$ref": "#/$defs/id"},
+          "asset_id": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "aesthetic_path": {"$ref": "#/$defs/path"},
+    "extensions": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9_-]*$"}, "additionalProperties": {"type": "object"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"},
+    "path": {"type": "string", "pattern": "^(assets|slides)/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"},
+    "ratio": {"type": "object", "additionalProperties": false, "required": ["num", "den"], "properties": {"num": {"type": "integer", "minimum": 1}, "den": {"type": "integer", "minimum": 1}}}
+  }
+}

@@ -1,0 +1,173 @@
+G0 preparation workspace checks
+UTC run time: 2026-12-12T04:10:55.963357+00:00
+Base commit: ba3348a112257c28e405a7c5a00e55b7675fd692
+Worktree: docs/manifest follow-up edits pending commit
+Wire-capture evidence: none
+
+$ /Users/mauthen/.cargo/bin/cargo fmt --check
+exit: 0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ /Users/mauthen/.cargo/bin/cargo check --workspace
+exit: 0
+stdout:
+(empty)
+stderr:
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+
+
+$ /Users/mauthen/.cargo/bin/cargo test --workspace
+exit: 0
+stdout:
+
+running 3 tests
+test tests::only_inspected_media_can_be_staged ... ok
+test tests::revisions_start_above_zero_and_do_not_wrap ... ok
+test tests::identifiers_reject_empty_or_padded_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test tests::fallback_must_be_a_distinct_item ... ok
+test tests::plan_requires_both_assets_staged ... ok
+test tests::template_defaults_and_overrides_are_independent_per_channel ... ok
+test tests::template_validates_metadata_and_instantiated_readiness ... ok
+test tests::station_requires_one_plan_for_each_configured_channel ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+stderr:
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/build/dl-dac/b5b0f8147de594f5/out/dl_dac-b5b0f8147de594f5)
+     Running unittests src/lib.rs (target/debug/build/dl-mcp/63407f68c2f95364/out/dl_mcp-63407f68c2f95364)
+     Running unittests src/lib.rs (target/debug/build/dl-mux/500146d2474fea19/out/dl_mux-500146d2474fea19)
+   Doc-tests dl_dac
+   Doc-tests dl_mcp
+   Doc-tests dl_mux
+
+
+$ /Users/mauthen/.cargo/bin/mdbook build
+exit: 0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ python3 -m json.tool lab/fixtures/g0/manifest.json
+exit: 0
+stdout:
+{
+    "status": "planned inputs; no media, TS, transport transcript, or Oob verdict captured",
+    "custody": "self-authored synthetic content only; no broadcaster or box data",
+    "station_fixture_revision": "g0-example-r1",
+    "item_id": "g0-self-authored-item-1",
+    "program_id": "g0-self-authored-program-1",
+    "channel_id": "g0-channel-1",
+    "library_etag": "g0-example-r1-library",
+    "listings_etag": "g0-example-r1-listings",
+    "program_feed": {
+        "duration_s": 10,
+        "virtual_channel_id": 1,
+        "pat_program_number": 1,
+        "video_pid": "0x0100",
+        "video_codec_profile": "mpeg2_mp_ml_480i",
+        "audio_pids": [
+            "0x0101"
+        ],
+        "audio_codec_profile": "ac3_192_384",
+        "audio_bitrate_kbps": 192,
+        "pcr_pid": "0x0100",
+        "pat_max_interval_ms": 100,
+        "pcr_max_interval_ms": 40
+    },
+    "ts_controls": [
+        {
+            "name": "pat-sentinel-no-pmt.ts",
+            "pat_program_map_pid": "0x1FF9",
+            "pmt_present": false,
+            "expected_local_shape": "accepted SD input shape",
+            "oob_verdict": "pending capture"
+        },
+        {
+            "name": "pat-plus-pmt.ts",
+            "pat_program_map_pid": "0x0102",
+            "pmt_present": true,
+            "expected_local_shape": "complete PAT+PMT negative control",
+            "oob_verdict": "pending Oob issue 175 rule correction and capture"
+        }
+    ],
+    "library_record": {
+        "item_id": "g0-self-authored-item-1",
+        "title": "G0 Synthetic Loop",
+        "duration_s": 10,
+        "parental": "G",
+        "content_type": "promo",
+        "artwork_refs": [
+            "g0-authored-card"
+        ],
+        "library_etag": "g0-example-r1-library"
+    },
+    "listings_record": {
+        "channel_id": "g0-channel-1",
+        "start_utc": "2026-12-11T12:00:00Z",
+        "duration_s": 10,
+        "program_id": "g0-self-authored-program-1",
+        "title": "G0 Synthetic Loop",
+        "parental": "G",
+        "listings_etag": "g0-example-r1-listings"
+    },
+    "sideband_transports_to_capture_independently": [
+        "json_https_pull",
+        "file_drop_rsync",
+        "ftp_passive_anonymous"
+    ],
+    "lineup_mirror_expectation": {
+        "methods": [
+            "GET /lineup",
+            "GET /vcm",
+            "GET /brand-skin/slot"
+        ],
+        "channel_id": "g0-channel-1",
+        "virtual_channel_id": 1,
+        "healthy_and_stale_or_unavailable": true,
+        "oob_revision": "record exact revision at capture"
+    },
+    "generation_command": "FEED-1/MEDIA-1 decision pending; save exact self-authored source and TS construction commands before execution",
+    "source_sha256": "pending generation",
+    "capture_sha256": "pending capture"
+}
+
+stderr:
+(empty)
+
+$ git diff --check
+exit: 0
+stdout:
+(empty)
+stderr:
+(empty)

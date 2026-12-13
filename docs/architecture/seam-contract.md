@@ -27,3 +27,5 @@ Downlink pulls JSON/HTTPS `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` 
 ## Ownership and evidence
 
 Downlink owns station configuration, library, schedule, program-feed production, and station Console work. Oob owns plant configuration, PSI/SI, modulator adapter, codec acceptance, interactive guides and Prevue renderer. Neither calls a write endpoint in the other repo. Evidence planning covers four logical contracts: program-feed TS inspection, library and listings through each of JSON/HTTPS, file-drop/rsync and passive FTP, and the reverse lineup/VCM/brand-skin HTTPS mirror. All wire captures remain pending.
+
+Oob [PR #178](https://github.com/OnTheStruggleBus/oob-system/pull/178) proposes a theme-pack interchange and Downlink graphics editor. [Session 007](sessions/007-theme-pack-pr178.md) records the cross-repo review. Oob's own theme format and Prevue backend placement do not add a fifth accepted Downlink wire or authorize a Downlink Console. Any pack transfer or authored bumper/strip delivery needs a jointly reviewed schema, binding, and read/write boundary before implementation. Downlink does not write Oob firmware prefs or plant state.

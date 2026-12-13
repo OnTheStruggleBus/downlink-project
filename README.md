@@ -38,6 +38,8 @@ These checks currently compile a provisional station scaffold; they cannot estab
 
 The [CI workflow](.github/workflows/ci.yml) runs these three bootstrap checks on pull requests and `main`. [Delivery status](docs/ci-and-delivery.md) records why no automated deployment is configured yet.
 
+The [G0 preparation packet](docs/g0-preparation.md) compares the four seam flows and records the workspace checks, fixture plan, capture recipes, and open decisions. It is ready for review; G0 has not been dispositioned.
+
 ## Repository map
 
 | Path | Purpose |

@@ -40,7 +40,7 @@ The program feed is UDP/GigE MPEG-2 TS, 188-byte packets, with input PAT, video/
 
 ## 9. Console and interconnect phasing
 
-The station Console may host Art Director, Programming Director, and Master Control after Downlink decisions define them. Oob retains VueGuide+ Studio, Prevue-style renderer, interactive guides, and its Trafficking overlay. No Console implementation is authorized by this scaffold alone.
+The station Console may host Art Director, Programming Director, and Master Control after Downlink decisions define them; these journey names remain provisional on the Downlink side. Oob retains VueGuide+ Studio, Prevue-style renderer, interactive guides, and its Trafficking overlay. Oob's narrow same-name applets do not take station scheduling, Master Control, or graphics-authoring authority. No Console implementation is authorized by this scaffold alone.
 
 ## 10. Toolchain
 

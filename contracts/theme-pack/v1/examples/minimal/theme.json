@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "pack_kind": "theme",
+    "id": "minimal_station",
+    "name": "Minimal station",
+    "author": "Downlink project",
+    "license": "CC0-1.0",
+    "source": "Self-authored contract example",
+    "version": "0.1.0",
+    "created_at": "2026-12-12T00:00:00Z",
+    "origin_kind": "manual"
+  },
+  "identity": {"operator_name": "Demo operator", "callsign_slot": "", "era": "late_1990s", "region": "demo"},
+  "palette": {"background": "#112233", "foreground": "#ffffff"},
+  "typography": {"fonts": [], "fallback_chain": ["sans-serif"]},
+  "styles": [{"surface": "prevue", "palette_roles": {"background": "background", "foreground": "foreground"}, "font_asset_ids": [], "fallback_chain": ["sans-serif"]}],
+  "files": [
+    {"path": "assets/station-mark.svg", "sha256": "55a4c0419ef8a62cb406089731151cf7f03d61a1b48ecc4d834499d61bc42903", "media_type": "image/svg+xml"}
+  ],
+  "assets": [
+    {"id": "station_mark", "path": "assets/station-mark.svg", "kind": "vector", "role_tags": ["channel_logo", "prevue_promo"], "source": "Self-authored for this example", "license": "CC0-1.0", "technical": {}}
+  ],
+  "slides": [],
+  "bindings": [{"surface": "prevue", "role": "channel_logo", "asset_id": "station_mark"}],
+  "sequences": [{"surface": "prevue", "role": "prevue_promo", "repeat": "loop", "items": [{"asset_id": "station_mark", "duration": {"num": 5, "den": 1}}]}],
+  "extensions": {}
+}

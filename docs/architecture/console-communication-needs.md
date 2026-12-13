@@ -87,6 +87,8 @@ records within the **existing listings-feed wire**:
 | `Listing` extension | Existing `channel_id: string`, `program_id: string`, `start_utc`, `duration_s`, title and parental fields, plus `station_id: string` | `ppv_event_id: string or null`; null for a non-PPV listing |
 | `PpvEvent` | `ppv_event_id: string` (immutable occurrence identity), `station_id: string`, `channel_id: string`, `program_id: string`, `start_utc: RFC 3339 UTC string`, `end_utc: RFC 3339 UTC string`, `purchase_open_utc: RFC 3339 UTC string`, `purchase_close_utc: RFC 3339 UTC string`, `status: one of scheduled, open, closed, cancelled` | none in v1 |
 
+The `callsign` and `ppv_event_id` keys are present on every applicable
+record, with explicit null when absent; no transport may omit either key.
 The `PpvEvent` identity binds one event occurrence to one listing and its
 station/channel mapping. A reschedule or cancellation changes the source
 revision and is visible to Oob. Before writing a local purchase-on-behalf
@@ -109,7 +111,7 @@ the **existing library/metadata wire** is:
 | `license_ref` | Nonempty reference to the recorded license or self-authored asset declaration. |
 | `manifest_ref` | Opaque reference resolved through the selected library transport. |
 | `manifest_sha256` | Lowercase 64-character hex SHA-256 of the manifest bytes. |
-| `blobs[]` | One or more `{role: string, ref: string, sha256: lowercase 64-character hex string, size_bytes: nonnegative integer, media_type: string}` entries. |
+| `blobs[]` | Nonempty array of `{role: string, ref: string, sha256: lowercase 64-character hex string, size_bytes: u64 (nonnegative integer), media_type: string}` entries. |
 
 Oob's accepted [ADR-013 theme-pack format](https://github.com/OnTheStruggleBus/oob-system/blob/dev/docs/ADR-013%20%E2%80%94%20Theming%20System%20and%20Pluggable%20Prevue%20Backends.md)
 governs pack contents. This entry's Downlink catalogue indexing, adoption,
@@ -125,19 +127,23 @@ For the accepted read-only Oob mirror, the proposed response envelope on
 `GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` has
 `plant_revision: nonempty opaque string` and
 `observed_at_utc: RFC 3339 UTC timestamp string`. Downlink's station
-view must use one matching `plant_revision` across all three resources
-before treating a mapping as current. A read-only server-held binding
+view must use one matching `plant_revision` **and** `observed_at_utc`
+across all three resources as one plant snapshot before treating a mapping
+as current. A read-only server-held binding
 credential accesses the mirror; its provisioning, rotation, freshness
 threshold, and which Downlink station actions block on stale data remain
 open. An offline cached mirror is not an alternate current authority.
 
 If Oob [PR #181](https://github.com/OnTheStruggleBus/oob-system/pull/181)
 integrates its **proposed** outbound `upstream-report` file/rsync wire,
-each CSV/XML pair should share `report_id: nonempty opaque string`,
-`period: YYYY-MM string`, `schema_version: string`, and
-`generated_at_utc: RFC 3339 UTC timestamp string`. Local Downlink
-receipt metadata records `csv_sha256` and `xml_sha256` as lowercase
-64-character hex strings, `received_at_utc`, and
+the logical CSV/XML transfer envelope should carry
+`report_id: nonempty opaque string`, `period: YYYY-MM string`,
+`schema_version: string`, `generated_at_utc: RFC 3339 UTC timestamp string`,
+`csv_sha256: lowercase 64-character hex string`, and
+`xml_sha256: lowercase 64-character hex string`. How that envelope is
+serialized alongside the two files remains open; the digests must not
+be embedded in the bytes they hash. Local Downlink receipt metadata
+retains both digests and records `received_at_utc` and
 `parse_state: received | parsed | duplicate | failed | conflict`.
 The same `report_id` with the same pair of digests is idempotent; the
 same ID with different digests is a conflict. A receipt is Downlink-local

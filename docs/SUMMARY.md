@@ -12,6 +12,7 @@
   - [2001–2005 HD and retired hardware](research/2001-2005-hd-hardware.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
+  - [Downlink Console and Oob Console communication needs (proposed)](architecture/console-communication-needs.md)
   - [Station plan foundation (provisional)](architecture/station-plan-foundation.md)
   - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
   - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)

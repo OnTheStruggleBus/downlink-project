@@ -9,3 +9,10 @@ program_feed:
   shape: TS PAT plus elementary PIDs and PCR; no PMT CAT SI
 sideband_transports: [json_https_pull, file_drop_rsync, ftp]
 lineup_mirror: read-only pull from Oob
+initial_channel_count: 1-5
+per_channel_independent:
+  - branding
+  - genre_or_template
+  - schedule_and_bumpers
+  - interruption_schedule
+  - transcoding_pipeline

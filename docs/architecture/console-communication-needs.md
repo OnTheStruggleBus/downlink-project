@@ -2,7 +2,7 @@
 
 **Status:** Proposed cross-repo design note, 2026-12-12. Marshal asked that both apps recognize their respective communication needs. This note is Downlink's producer and consumer view for bilateral review. It does not accept a new seam wire or schema, authorize a Downlink Console implementation, or claim captured interoperability. Downlink's [accepted SD seam](seam-contract.md) remains the authority for its four current logical contracts.
 
-**Reconciliation baseline:** Downlink `main` `875c0eef4d05793d78ff89ba5f170270ba65e6e1`; Oob proposed [Console communication note, PR #182](https://github.com/OnTheStruggleBus/oob-system/pull/182), head `7bc6cb9acb50f7c7d1e7c69c73a869b55548f8c2`. Oob [PR #181](https://github.com/OnTheStruggleBus/oob-system/pull/181) proposes the Console widget and a fifth, Oob → Downlink `upstream-report` wire; [PR #179](https://github.com/OnTheStruggleBus/oob-system/pull/179) is the theme-pack boundary dependency. Their integration and any change to this accepted Downlink seam need explicit reconciliation. The proposed report is not part of the accepted four-contract Downlink baseline.
+**Reconciliation baseline:** Downlink `main` `03317dadb00a323514d03a71fc631f1fc8e389d9` (merged PR #45); Oob proposed [Console communication note, PR #182](https://github.com/OnTheStruggleBus/oob-system/pull/182), head `e2abb178d82d7e18e0017b087f2f0947dc29fea3`. Oob [PR #181](https://github.com/OnTheStruggleBus/oob-system/pull/181) proposes the Console widget and a fifth, Oob → Downlink `upstream-report` wire; [PR #179](https://github.com/OnTheStruggleBus/oob-system/pull/179) is the theme-pack boundary dependency. Their integration and any change to this accepted Downlink seam need explicit reconciliation. The proposed report is not part of the accepted four-contract Downlink baseline.
 
 ## Each Console's information needs
 
@@ -39,3 +39,136 @@ These are communication and UI requirements, not statements that either Console 
 4. Use self-authored fixture records and redacted credentials. Capture each direction and transport under the applicable project's wire-as-oracle rules. A mockup or passing unit test cannot promote a proposed wire shape to observed interoperability.
 
 No box-visible, program-feed, or cross-repo transport behavior is claimed by this note.
+
+## Proposed bilateral v1 record contract
+
+This section is a **proposed field-level agreement** for Oob and Downlink to
+review together. It refines the candidate projections above, without
+changing Downlink's accepted four logical contracts. It does not assert that
+the fields, transport parity, or Console surfaces have been implemented or
+observed. The corresponding Oob note is [PR #182](https://github.com/OnTheStruggleBus/oob-system/pull/182);
+the version recorded here must be checked against that PR's final head before
+either side builds.
+
+### Publication envelope and identity
+
+The following names and types describe a normalized record model, independent
+of whether a binding uses JSON/HTTPS, file-drop/rsync, or FTP. Each library or
+listings publication has one `SnapshotEnvelope`:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `schema_version` | string, proposed value `console-comms/1` | Names this projection schema, separately from the accepted wire's transport version. |
+| `source_revision` | nonempty opaque string | One stable revision for a complete publication; corresponds to the existing `library_etag` or `listings_etag` for its respective wire. |
+| `generated_at_utc` | RFC 3339 UTC timestamp string | Source publication time, not Oob's receive time. |
+| `complete` | boolean | `false` means a partial or interrupted publication, unsuitable for any purchase or import. |
+
+A receiver must not combine records from different `source_revision` values
+within one wire snapshot. The two wires may advance independently, and their
+ETags are never assumed equal. File-drop/rsync and FTP require staged,
+manifest-last visibility so a receiver never sees a half-written snapshot.
+Exact manifest filenames, directory layout, URL paths, and compatibility
+policy remain bilateral decisions.
+
+Identifiers are opaque, nonempty strings; their spelling does not encode
+station, channel, customer, or package details. Downlink keeps identifiers
+stable across a rename or reschedule. A replacement occurrence or package
+gets a new identifier or version as specified below. No box identifier,
+subscriber record, or credential is part of these publications.
+
+### Listings projection: station and PPV
+
+The accepted listings fields remain. The proposed projection adds these
+records within the **existing listings-feed wire**:
+
+| Record | Required fields and types | Optional or nullable fields |
+| --- | --- | --- |
+| `Station` | `station_id: string` (immutable Downlink identity), `channel_id: string` (Oob lineup mapping key), `display_name: string` (nonempty) | `callsign: string or null` |
+| `Listing` extension | Existing `channel_id: string`, `program_id: string`, `start_utc`, `duration_s`, title and parental fields, plus `station_id: string` | `ppv_event_id: string or null`; null for a non-PPV listing |
+| `PpvEvent` | `ppv_event_id: string` (immutable occurrence identity), `station_id: string`, `channel_id: string`, `program_id: string`, `start_utc: RFC 3339 UTC string`, `end_utc: RFC 3339 UTC string`, `purchase_open_utc: RFC 3339 UTC string`, `purchase_close_utc: RFC 3339 UTC string`, `status: one of scheduled, open, closed, cancelled` | none in v1 |
+
+The `callsign` and `ppv_event_id` keys are present on every applicable
+record, with explicit null when absent; no transport may omit either key.
+The `PpvEvent` identity binds one event occurrence to one listing and its
+station/channel mapping. A reschedule or cancellation changes the source
+revision and is visible to Oob. Before writing a local purchase-on-behalf
+`invoice_line`, Oob rechecks the selected `ppv_event_id`, revision,
+timing, purchase window, and status against a current **complete** listings
+snapshot. The exact purchase-window authority and mapping cardinality need
+an owner decision before this projection becomes an accepted schema.
+
+### Library projection: graphics and Prevue assets
+
+The accepted library fields remain. The proposed typed catalogue entry in
+the **existing library/metadata wire** is:
+
+| Field | Type and meaning |
+| --- | --- |
+| `item_id` | Existing nonempty opaque library identity. |
+| `asset_kind` | `theme_pack` or `prevue_asset`; this is a catalogue discriminator, not a new wire. |
+| `version` | Nonempty string identifying this immutable content revision. |
+| `provenance` | Nonempty source/provenance description. |
+| `license_ref` | Nonempty reference to the recorded license or self-authored asset declaration. |
+| `manifest_ref` | Opaque reference resolved through the selected library transport. |
+| `manifest_sha256` | Lowercase 64-character hex SHA-256 of the manifest bytes. |
+| `blobs[]` | Nonempty array of `{role: string, ref: string, sha256: lowercase 64-character hex string, size_bytes: u64 (nonnegative integer), media_type: string}` entries. |
+
+Oob's accepted [ADR-013 theme-pack format](https://github.com/OnTheStruggleBus/oob-system/blob/dev/docs/ADR-013%20%E2%80%94%20Theming%20System%20and%20Pluggable%20Prevue%20Backends.md)
+governs pack contents. This entry's Downlink catalogue indexing, adoption,
+manifest/blob resolution, and transport remain proposed. Oob must validate
+the manifest and blob digests, the pack format, and the current
+`item_id`+`version`+`source_revision` before its own import writes.
+A cached or incomplete library snapshot can be displayed as stale, but
+cannot authorize that import.
+
+### Oob mirror and conditional report
+
+For the accepted read-only Oob mirror, the proposed response envelope on
+`GET /lineup`, `GET /vcm`, and `GET /brand-skin/slot` has
+`plant_revision: nonempty opaque string` and
+`observed_at_utc: RFC 3339 UTC timestamp string`. Downlink's station
+view must use one matching `plant_revision` **and** `observed_at_utc`
+across all three resources as one plant snapshot before treating a mapping
+as current. A read-only server-held binding
+credential accesses the mirror; its provisioning, rotation, freshness
+threshold, and which Downlink station actions block on stale data remain
+open. An offline cached mirror is not an alternate current authority.
+
+If Oob [PR #181](https://github.com/OnTheStruggleBus/oob-system/pull/181)
+integrates its **proposed** outbound `upstream-report` file/rsync wire,
+the logical CSV/XML transfer envelope should carry
+`report_id: nonempty opaque string`, `period: YYYY-MM string`,
+`schema_version: string`, `generated_at_utc: RFC 3339 UTC timestamp string`,
+`csv_sha256: lowercase 64-character hex string`, and
+`xml_sha256: lowercase 64-character hex string`. How that envelope is
+serialized alongside the two files remains open; the digests must not
+be embedded in the bytes they hash. Local Downlink receipt metadata
+retains both digests and records `received_at_utc` and
+`parse_state: received | parsed | duplicate | failed | conflict`.
+The same `report_id` with the same pair of digests is idempotent; the
+same ID with different digests is a conflict. A receipt is Downlink-local
+and never acknowledges by mutating an Oob report or billing row. Exact
+CSV/XML rows, NCTA-style XML shape, paths, and report compatibility
+policy remain open. This conditional paragraph does **not** accept a
+fifth Downlink seam contract.
+
+### Auth, presentation, and evidence
+
+Oob Console reads a restricted `oob-dac` projection of the existing
+three-transport `oob-guide` library/listings consumer. It never calls
+Downlink directly. Transport credentials remain server-side by reference;
+the browser receives neither a Downlink token nor an authenticated URL.
+Downlink Console reads the Oob mirror using its own server-held read
+credential. Both Consoles distinguish current, stale, unreachable,
+unauthorized, and incomplete data. A stale catalogue may be displayed
+with its source revision and observation time, but dependent local
+purchase/import actions require a current complete snapshot. Downlink's
+station-action policy and both sides' retry/freshness thresholds remain
+design decisions.
+
+Interoperability evidence still requires self-authored fixtures and
+redacted transcripts for a regular and a PPV listing, reschedule and
+cancellation, a theme pack and Prevue asset, all three library/listings
+transports, stale and unauthorized reads, digest mismatch, and a missing,
+duplicate, or conflicting report half. No fixture or capture has yet
+promoted this proposed projection to verified wire behavior.

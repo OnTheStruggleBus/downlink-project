@@ -63,7 +63,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### ST-1 — Decide station identifiers and publication revisions
 
 - **Owner / handoff:** `dl-architect` → sponsor decision → `dl-dev-core`; **design ready, implementation held**.
-- **Done when:** A design note defines stable item, program, channel, and virtual-channel identifiers; the authoritative schedule/library transaction; whether ETags identify whole snapshots or manifests; how independently polled library and listings records are paired; and stale or partial revision behavior. It lists alternatives and a sponsor decision request before a storage schema or cross-repo interface is committed.
+- **Done when:** A design note defines stable item, program, and channel identifiers; separates Downlink's configured roster from Oob's read-only lineup/VCM mapping; defines the authoritative query boundary and committed schedule/library snapshot with a revision vector; specifies the explicit program-to-item relationship; and defines absent, empty, unavailable, and freshness semantics. It also recommends whether public ETags identify whole snapshots or manifests, how independently polled library/listings pair, and stale/partial revision behavior. It lists alternatives and a sponsor decision request before storage schema or cross-repo interface is committed. The proposed model is in [station plan foundation](architecture/station-plan-foundation.md#proposed-authoritative-read-models); it remains unaccepted.
 
 ### ST-2 — Implement one authoritative fixture-backed station state
 
@@ -102,8 +102,8 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 
 ### AGENT-2 — Discover station state through MCP
 
-- **Owner / handoff:** `dl-dev-core` → `dl-qa`; **build held on AGENT-1, ST-1, and defined read models**.
-- **Done when:** An MCP client can discover the available read-only capabilities and inspect the configured channel roster, template definitions and channel overrides, committed schedule/library revision identifiers, media readiness, and current plan/as-run state where those sources exist. Responses identify their observed revision and stale/unavailable condition, expose no credentials or protected media, and distinguish absent state from an empty schedule. Two independent client transcripts at an exact Downlink revision verify the documented behavior; no feed or Oob acceptance is inferred.
+- **Owner / handoff:** `dl-dev-core` → `dl-qa`; **build held on AGENT-1, ST-1/ST-2 authoritative roster and schedule/library reads, and MEDIA-1/MEDIA-2 readiness evidence**.
+- **Done when:** An MCP client discovers read-only capabilities and inspects the configured channel roster, committed schedule/library revision identifiers, and media readiness from authoritative sources. Template definitions appear only after TPL-1 defines their identity/version and source. Plan, worker, and as-run resources are optional extensions and remain absent/unavailable until MCR-1/FEED-2 define their authority and timestamps. Responses identify source revisions, observation time and freshness, expose no protected media or credentials, and distinguish absent records from present empty collections and unavailable sources. Two independent client transcripts at an exact Downlink revision verify behavior; no feed or Oob acceptance is inferred.
 
 ### AGENT-3 — Draft and validate station changes through MCP
 

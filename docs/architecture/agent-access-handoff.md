@@ -57,6 +57,8 @@ AGENT-2 validation should use two independent MCP clients against a named Downli
 | `dl-po` | **Low:** The roadmap promised every agent operation uses the audit path, but AGENT-2 did not define or verify read auditing. | Define a minimal read event and add its transcript check to AGENT-2 acceptance in this revision. Retention and identity policy remain open. |
 | `dl-scrum` | No findings; AGENT-2 holds and G0 status were consistent. | No changes required. Review covered planning flow and local docs, not the external issue board. |
 
+`dl-po` re-reviewed the correction at exact revision `345a07ba8a9d3b3d124c21a782a34376eeb0b371` and found no remaining issues; the read-audit requirement is within the authorized read-only discovery scope.
+
 ## Decisions before implementation
 
 1. **Sponsor:** Disposition the PO recommendation that an operator approves each specific schedule draft and that an immediate Master Control take needs separate approval. Confirm which initial clients may see station metadata and whether any later automated take is authorized. The protocol's [tools guidance](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes model-invoked tools and recommends a user ability to deny invocations; Downlink must select its own enforceable policy.

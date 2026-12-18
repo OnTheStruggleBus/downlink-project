@@ -11,9 +11,32 @@ Model Context Protocol (MCP) is an agent-facing adapter to Downlink's station au
 
 Discovery, draft, and commit must be separate capabilities. A draft is not on air. A commit must identify the actor, intended channel(s), base revision, validated draft, and request identity; the station authority must reject stale or unauthorized changes before mutation. Repeated requests and uncertain timeouts need a durable result lookup, so an agent can distinguish committed, rejected, and pending worker acknowledgement without repeating an on-air action. The audit record needs actor/client identity, action, target, input revision, outcome, resulting revision, and relevant acknowledgement. Tool descriptions, resources, and errors must not expose credentials, protected media, subscriber data, or secrets.
 
+## Product goal and first increment
+
+The agent track has one user outcome: an authorized station agent helps an operator understand and change a channel schedule safely. It discovers authoritative station state, prepares a revision-bound draft, explains validation results, submits only the specific change the operator approved, and reports the committed revision and playout/as-run outcome. All writes pass through Downlink's station authority and audit path; no operation writes Oob state.
+
+Build this in distinct capability increments. **AGENT-2 is the first build candidate:** read-only discovery of configured channels, schedule/library revision identifiers, media readiness, and current plan/as-run state where available. Each response identifies its source revision and freshness, and discovery has no write or take capability. AGENT-3 adds draft and validation. AGENT-4 adds authorized commit and outcome observation only after station transaction, approval, and worker acknowledgement rules are decided. The agent may not silently promote a draft to committed or on-air state.
+
+The track's completion evidence is an independent client walkthrough from discovery through an operator-approved change and later outcome lookup. It must demonstrate stale-revision rejection, denied actions, duplicate retry safety, and recovery from an uncertain response. These are product acceptance criteria, not permission to implement before the listed design holds are cleared.
+
+## PO workflow and acceptance proposal
+
+**Status:** PO recommendation for sponsor disposition; identity, transport, and enforcement design remain with the architect.
+
+1. The operator asks the agent to inspect a named channel or the configured channel roster. The agent reports the source revision, freshness, current plan/as-run state where available, and only media readiness facts needed for programming.
+2. The operator requests a proposed schedule or template change. The agent creates a draft tied to the observed base revision and identifies every affected channel and asset.
+3. Downlink validates the draft. The agent presents the proposed changes and validation results, including unready assets, invalid fallbacks, conflicts, and a stale base revision. A failed or stale draft cannot be committed.
+4. The operator reviews and explicitly approves that specific validated draft, including its channel set and base revision. Any edit, changed validation result, or revision change requires review again.
+5. Downlink's station authority rechecks authorization and the expected revision, then commits atomically and records the actor, approval, request identity, and outcome. A stale or denied request leaves committed station state and the worker plan unchanged. Duplicate retries return the original result.
+6. The agent reports the committed revision and worker state as pending, acknowledged, or failed, then can look up the final result after a timeout or restart. It does not claim a take until Master Control/as-run evidence records one.
+
+**Recommended approval boundary:** require an operator approval for every schedule commit; do not allow the agent to approve its own draft. Treat an immediate on-air take as a separate Master Control action with its own authorization and confirmation. This preserves the stated operator-in-control goal while MCR-1 and FEED-2 define the exact action semantics. Sponsor disposition is needed before AGENT-3/4 build.
+
+The agent-track acceptance target is one channel and one revision-checked change through this workflow. AGENT-2 remains read-only and is the first implementation increment; the end-to-end target does not require multi-channel editing, template catalog authoring, or autonomous scheduling.
+
 ## Decisions before implementation
 
-1. **Sponsor and PO:** Name initial agent users and workflows, which actions require an operator review or explicit approval, whether any automated on-air take is allowed, and which clients may see station metadata. The protocol's [tools guidance](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes model-invoked tools and recommends a user ability to deny invocations; Downlink must select its own enforceable policy.
+1. **Sponsor:** Disposition the PO recommendation that an operator approves each specific schedule draft and that an immediate Master Control take needs separate approval. Confirm which initial clients may see station metadata and whether any later automated take is authorized. The protocol's [tools guidance](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes model-invoked tools and recommends a user ability to deny invocations; Downlink must select its own enforceable policy.
 2. **Architect and sponsor:** Select supported MCP revision(s), local versus remote transport, credential source, identity binding, capability scopes, and deployment boundary. The current [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) defines HTTP-based authorization and distinguishes stdio credentials; it does not choose Downlink's transport or identity provider. A remote HTTP design needs a field-level auth and failure contract before build.
 3. **Architect with station owners:** ST-1, MEDIA-1, TPL-1, and CH-1 must define authoritative read models, template provenance, channel roster, revision checks, and readiness evidence. MCR-1 and FEED-2 must define the commit-to-worker acknowledgement boundary. Agent operations must use those same rules, including per-channel failures and restart reconciliation.
 4. **Architect with Oob counterpart:** Internal MCP access does not change the accepted SD seam or add a fifth Downlink–Oob wire. If an agent-facing field is later published in library/listings or changes the program-feed binding, document and review a cross-repo seam amendment first. Oob's accepted SD design still lacks capture; HD and receiver policy remain proposed.
@@ -22,7 +45,7 @@ Discovery, draft, and commit must be separate capabilities. A draft is not on ai
 
 | Story | Proposed readiness | Main dependency or hold |
 | --- | --- | --- |
-| AGENT-1 — station agent access contract | Design ready | Sponsor workflow, approval, identity and transport choices; ST-1, TPL-1, MCR-1, FEED-2 interface review |
+| AGENT-1 — station agent access contract | Design ready | PO workflow proposal is recorded; sponsor approval boundary, architect identity/transport choices, ST-1, TPL-1, MCR-1 and FEED-2 interface review remain |
 | AGENT-2 — read-only station discovery | Build held | AGENT-1, ST-1 and authoritative read models; exact-revision client transcripts |
 | AGENT-3 — draft and validate | Build held | AGENT-1, TPL-1, ST-2, MEDIA-2 and sponsor editing scope; no committed state change on failure |
 | AGENT-4 — authorized commit and observe | Build/evidence held | AGENT-1–3, station transaction, MCR-1, FEED-2 and sponsor authorization policy; retry/restart proof |

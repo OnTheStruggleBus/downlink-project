@@ -10,6 +10,7 @@
 - [Research](research/README.md)
   - [2001 station operations, media, timing, and uplink](research/2001-station-operations.md)
   - [2001–2005 HD and retired hardware](research/2001-2005-hd-hardware.md)
+  - [Amiga-era broadcast production design principles](research/amiga-broadcast-production.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
   - [Downlink Console and Oob Console communication needs (proposed)](architecture/console-communication-needs.md)

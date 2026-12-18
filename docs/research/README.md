@@ -4,3 +4,4 @@ Research notes distinguish cited period facts from Downlink design proposals and
 
 - [2001 station operations, media, timing, and uplink](2001-station-operations.md)
 - [2001–2005 HD and retired hardware](2001-2005-hd-hardware.md)
+- [Amiga-era broadcast production design principles](amiga-broadcast-production.md)

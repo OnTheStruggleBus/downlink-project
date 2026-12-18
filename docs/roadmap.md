@@ -72,7 +72,7 @@ Each item needs a PR that names scope, gate, governing design, checks, wire evid
 ### ST-2 — Implement one authoritative fixture-backed station state
 
 - **Owner / handoff:** `dl-dev-core` → `dl-qa`; **held on ST-1, MEDIA-2, and sponsor scope**.
-- **Done when:** Fixture-backed committed state supports one to five channels, each with its own profile and schedule revisions, while shared library items retain stable identities. Reads return authoritative identifiers and revisions; interrupted updates cannot expose mixed state; validation rejects unsupported channel count, invalid profile, or unready media. A station commit ID binds any explicitly requested multi-channel atomic update to its exact channel set and base revision vector. Five-channel pipeline capacity remains unclaimed until measured. Code and docs agree on crate ownership without treating bootstrap crate names as final.
+- **Done when:** Fixture-backed committed state supports one to five channels, each with its own profile, schedule, and interruption-schedule revisions, while shared library items retain stable identities. Reads return authoritative identifiers and revisions; interrupted updates cannot expose mixed state; validation rejects unsupported channel count, invalid profile, or unready media. A station commit ID binds any explicitly requested multi-channel atomic update to its exact channel set and base revision vector. Five-channel pipeline capacity remains unclaimed until measured. Code and docs agree on crate ownership without treating bootstrap crate names as final.
 
 ### TPL-1 — Define reusable channel-template semantics
 

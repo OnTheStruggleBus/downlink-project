@@ -19,6 +19,8 @@ Build this in distinct capability increments. **AGENT-2 is the first build candi
 
 The track's completion evidence is an independent client walkthrough from discovery through an operator-approved change and later outcome lookup. It must demonstrate stale-revision rejection, denied actions, duplicate retry safety, and recovery from an uncertain response. These are product acceptance criteria, not permission to implement before the listed design holds are cleared.
 
+**Read-audit proposal:** Downlink records every agent read attempt, including authorized requests and denials. A read event contains the resolvable actor/client identity, request ID and time, resource/capability, target channel/item IDs where applicable, outcome (`present`, `absent`, `unavailable`, or `denied`), and source revisions/freshness when available. It records no response body, protected media, or credentials. Sponsor/architect design still selects identity binding, retention, and access to audit records.
+
 ## PO workflow and acceptance proposal
 
 **Status:** PO recommendation for sponsor disposition; identity, transport, and enforcement design remain with the architect.
@@ -44,7 +46,16 @@ Each resource result follows the envelope in [Station plan foundation](station-p
 
 The detailed proposed read-model contract, ownership, revision vector, snapshot, and freshness rules are recorded in [Station plan foundation](station-plan-foundation.md#proposed-authoritative-read-models). The workspace currently has `Revision`, `StationRevisions`, local `ChannelId`/`ItemId`, and a four-state `MediaReadiness`; `PlayoutPlan` carries channel, plan revision, station revisions, item, and fallback; `StationPlayoutPlans` checks a supplied roster; `MasterControlEvent` has event kinds. They are provisional in-process values. There is no authoritative station query service, persisted configured-roster source, schedule/library record store, timestamp/freshness model, or durable/as-run query. In addition, `PlayoutPlan::new` accepts readiness as caller-supplied arguments and does not prove inspection/staging occurred. The AGENT-2 baseline therefore depends on ST-1/ST-2 for the authoritative roster and committed schedule/library reads, and MEDIA-1/2 for evidence-backed readiness. Plan/worker/as-run fields are optional capabilities that stay unavailable or unadvertised until MCR-1/FEED-2 establish their source and timestamps. Missing data must be returned as `unavailable`, never inferred from a constructed fixture.
 
-AGENT-2 validation should use two independent MCP clients against a named Downlink revision and a controlled fixture containing a configured channel, schedule/library revisions, staged and non-staged items, plus absent and unavailable cases. QA records transcripts proving resource/tool discovery, read-only capability boundaries, revision/freshness fields, and the distinct empty/absent/unavailable results. If the optional plan resource is enabled, its transcripts also cover `validation_status=current`, `stale`, and `unknown` without triggering a worker action. This is local client evidence; it does not prove a Downlink–Oob wire or Oob acceptance.
+AGENT-2 validation should use two independent MCP clients against a named Downlink revision and a controlled fixture containing a configured channel, schedule/library revisions, staged and non-staged items, plus absent and unavailable cases. QA records transcripts proving resource/tool discovery, read-only capability boundaries, revision/freshness fields, and the distinct empty/absent/unavailable results. Each transcript is paired with the corresponding read-audit event, proving actor/client, resource, target, outcome, and available source revision are logged without recording the response body. If the optional plan resource is enabled, its transcripts also cover `validation_status=current`, `stale`, and `unknown` without triggering a worker action. This is local client evidence; it does not prove a Downlink–Oob wire or Oob acceptance.
+
+### PO and scrum re-review follow-up
+
+`dl-po` and `dl-scrum` re-reviewed PR #47 at exact revision `e86a0310664e55feea5e24ccd26d848f23998194`.
+
+| Review | Finding | Resolution/status |
+| --- | --- | --- |
+| `dl-po` | **Low:** The roadmap promised every agent operation uses the audit path, but AGENT-2 did not define or verify read auditing. | Define a minimal read event and add its transcript check to AGENT-2 acceptance in this revision. Retention and identity policy remain open. |
+| `dl-scrum` | No findings; AGENT-2 holds and G0 status were consistent. | No changes required. Review covered planning flow and local docs, not the external issue board. |
 
 ## Decisions before implementation
 

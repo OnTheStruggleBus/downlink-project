@@ -27,6 +27,8 @@ One Downlink station authority owns committed station configuration, schedule, l
 
 Use a revision vector rather than one synthetic station version: `configuration_revision`, `schedule_revision`, `library_revision`, `plan_revision`, and the relevant per-item/derivative media-readiness evidence version. A response reports only the revisions of the sources that contributed to it. A combined channel-state response carries both the revisions of the current schedule/library snapshot and a separate `validated_against` revision vector on the committed plan. The plan's source revisions must not be presented as if they were the current schedule/library revisions. A worker observation and each as-run event carry their own matching plan revision and observation/event time.
 
+Every returned plan also carries a derived `validation_status`: `current` when all relevant `validated_against` revisions match the authoritative sources, `stale` when a comparable source revision or readiness evidence version has advanced, and `unknown` when a source is unavailable or its revision cannot be compared. This status describes the plan's validation against current data; it is separate from query freshness and worker state. `stale` or `unknown` never commands an active worker to stop.
+
 The query service reads a coherent committed snapshot from the station authority. If storage later spans sources that cannot provide one coherent snapshot, the response must expose the separate source revisions and mark cross-source consistency `unverified`; the service must not claim an atomic pair. A schedule or library change makes the plan's `validated_against` vector older than current data. It requires revalidation before a new plan is committed, but it does not by itself interrupt an already active worker plan; restart and live-plan behavior remain governed by ADR-001/MCR-1/FEED-2. A draft or partial write never appears as committed state.
 
 These local revision identities do not automatically equal Oob's `library_etag` or `listings_etag`. ST-1/PUB-1 must define their mapping and cross-transport consistency before publication. This read model adds no field to the accepted seam and no Oob write path.
@@ -54,6 +56,15 @@ Author review against baseline `ef0f6dc216def8188b0938ddf1d015f88da4aee8` found 
 | Listings use `program_id`, while station playout uses `item_id`; title-based matching would be ambiguous. | Require an explicit schedule-owned program/episode-to-item binding, versioned with `schedule_revision`; keep it internal and out of the Oob listings contract. |
 | A global library revision change could be misread as invalidating active output. | Require revalidation before a new plan commit; leave active-worker continuation and restart behavior to ADR-001/MCR-1/FEED-2. |
 | Empty, absent, unavailable, and cached-stale results could be conflated. | Define each result state separately; the first increment serves no stale cache and returns unavailable during authority failure. |
+
+### Architect review follow-up
+
+`dl-architect` reviewed PR #47 at exact revision `79de41abcbf28ab3028117db4a5bc079cb47d563` and reported no seam or gate drift, plus two findings:
+
+| Finding | Resolution in this revision |
+| --- | --- |
+| **Medium:** Plan freshness was not directly observable from its `validated_against` vector. | Add `validation_status` (`current`, `stale`, `unknown`) derived from current authoritative revisions and readiness evidence; specify that it is observational and cannot stop active output. |
+| **Low:** AGENT-1's “Design ready” label overstated readiness while sponsor and protocol decisions remained open. | Change the story status to “PO workflow proposal ready; full access design in progress; implementation held.” |
 
 ## Reusable channel templates
 

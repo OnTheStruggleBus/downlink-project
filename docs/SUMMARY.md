@@ -13,6 +13,7 @@
   - [Amiga-era broadcast production design principles](research/amiga-broadcast-production.md)
   - [How early-2000s television moved programs](research/early-2000s-tv-distribution-and-workflows.md)
   - [How software carried television to viewers](research/early-2000s-tv-software-stack.md)
+  - [How early-2000s television moved through hardware](research/early-2000s-tv-hardware-chain.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
   - [Downlink Console and Oob Console communication needs (proposed)](architecture/console-communication-needs.md)

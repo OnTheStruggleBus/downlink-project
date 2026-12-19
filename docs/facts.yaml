@@ -9,7 +9,8 @@ program_feed:
   shape: TS PAT plus elementary PIDs and PCR; no PMT CAT SI
 sideband_transports: [json_https_pull, file_drop_rsync, ftp]
 lineup_mirror: read-only pull from Oob
-initial_channel_count: 1-5
+version_1_channel_cap: 5
+channel_model_scaling: roster_driven; future cap increases require measured capacity and owner decision
 per_channel_independent:
   - branding
   - genre_or_template

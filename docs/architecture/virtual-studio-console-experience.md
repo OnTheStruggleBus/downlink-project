@@ -15,11 +15,11 @@ Use a warm, playful, Windows 95-era visual language: title bars, menu and toolba
 Every viewpoint uses the same app frame:
 
 - **Title bar:** Downlink, current station, and current room/view.
-- **Menu bar:** `Station`, `Channels`, `Media`, `Schedule`, `Output`, `View`, and `Help`. Menu commands reach every workflow exposed as a room object.
-- **Toolbar:** Text-labeled shortcuts for `Channels`, `Library`, `Rundown`, `Graphics`, `Transcoding`, `Output`, `Alerts`, and `Help`. Keep the toolbar visible in every room.
+- **Menu bar:** `Station`, `Channels`, `Media`, `Schedule`, `Master Control`, `Back Office`, `Output`, `View`, and `Help`. Menu commands reach every workflow exposed as a room object.
+- **Toolbar:** Text-labeled shortcuts for `Channels`, `Library`, `Rundown`, `Graphics`, `Transcoding`, `Master Control`, `Back Office`, `Output`, `Alerts`, and `Help`. Keep the toolbar visible in every room.
 - **Channel selector:** Always-visible selector for the configured roster (one to five channels in v1). Each entry shows name, brand color or mark, and a text status. A selection change updates the room panels but does not silently change another channel.
-- **Room strip:** Four fixed viewpoint buttons: `Studio`, `Control Desk`, `Stage`, and `Downlink`. Selecting one changes the camera/view preset, not the station state. No free movement, rotate, or walk controls.
-- **Status bar:** Current channel, station revision/freshness where relevant, local feed state, active alert count, and a short contextual hint. Never infer receiver or Oob state from local send success.
+- **Room strip:** Six fixed viewpoint buttons: `Studio`, `Control Desk`, `Stage`, `Master Control`, `Downlink`, and `Back Office`. Selecting one changes the camera/view preset, not the station state. No free movement, rotate, or walk controls.
+- **Status bar:** Current channel, station revision/freshness where relevant, local feed state, Oob mirror freshness, active alert count, and a short contextual hint. Never infer receiver or Oob state from local send success.
 
 The selected room is available by button, menu, keyboard focus, and browser/app history where supported. Switching rooms preserves the selected channel and any unsaved workspace draft. If a dialog is open, changing rooms does not silently discard it.
 
@@ -38,6 +38,7 @@ The Studio is the default room and the spatial home screen. Use a front-facing w
 | Control desk | `CONTROL DESK` | Opens the Control Desk viewpoint. |
 | Studio wall | `SHOW WALL` | Opens the wall workspace with `RUNDOWN`, `SCRIPTS`, and `GRAPHICS` tabs. |
 | Door/rack entrance | `DOWNLINK` | Opens the Downlink rack viewpoint. |
+| Office door | `BACK OFFICE` | Opens the Back Office viewpoint for Oob mirror status and available reports. |
 
 Keep object labels visible without hover. Hover, keyboard focus, and selection each use a clear outline plus a short hint. A click or Enter opens the same destination.
 
@@ -52,7 +53,7 @@ The Control Desk is a close, readable view of a classic broadcast desk with clea
 | Rundown panel | `RUNDOWN` | Opens the channel's schedule in a readable time-ordered list/grid with now/next, bumpers, interruption slots, durations, and conflicts. |
 | Source selector | `CAMERA / MEDIA` | Chooses a camera, staged media item, bumper, or graphic for Preview. It reports missing/unready assets and does not add them to a committed schedule. |
 | Output panel | `OUTPUT STATUS` | Opens the selected channel's output binding, local sender health, counters, and receiver evidence. Local health and receiver verification are separate rows. |
-| Master Control area | `MASTER CONTROL` | Shows operator events, plan/worker status, and as-run records. Any immediate take control is separate from ordinary schedule changes, visually prominent, and unavailable until its separate authorization and confirmation are satisfied. |
+| Master Control panel | `MASTER CONTROL` | Opens the Master Control viewpoint with per-channel plan/worker status, event history, and separately authorized immediate-take controls. |
 | Alert lamp/list | `ALERTS` | Opens actionable alerts with affected channel, source, time, and next safe action. Color is paired with an icon and text. |
 
 Keep `PREVIEW` and `PROGRAM` persistent, side by side, and explicitly labeled. A change to Preview requires no station commit. Schedule, channel, or output-binding edits use reviewable drafts and existing station authority; the desk does not present a preview action as a commit or take.
@@ -66,6 +67,35 @@ The Stage is a closer fixed view of the set. It helps a user select what to prev
 - A visible `ON PROGRAM` marker appears only when supported by an actual Master Control/as-run record. A staged, queued, or previewed scene uses different labels.
 - Missing camera, asset, or device information shows `Unavailable` or `Not connected`; do not draw a live-looking feed or invent telemetry.
 - Use a `Back to Studio` control in addition to the fixed room strip.
+
+### Master Control — output and event authority
+
+Master Control is a separate fixed viewpoint for monitoring and explicitly authorized on-air actions. It is not the same workspace as schedule editing or the Downlink output-binding rack.
+
+| Visible object | Permanent label | Click action / contents |
+| --- | --- | --- |
+| Channel status wall | `CHANNEL STATUS` | One card per configured channel: current plan revision, plan validation state, worker delivery/acknowledgement, local feed health, latest recorded as-run event, and source timestamp/revision where available. |
+| Event console | `AS-RUN / EVENTS` | Append-only, time-ordered events with channel, plan revision, event type, source, time, and evidence state. Planned, worker-acknowledged, and as-run states are distinct. |
+| Take control | `REQUEST TAKE` | Starts a separate Master Control authorization/confirmation flow. It is never part of `Commit Schedule` or `Add Stream`; when unavailable, show the reason and current authorization state. |
+| Recovery panel | `RECONCILE` | Opens the documented worker/outcome lookup and recovery workflow. It shows whether station state committed before offering retry and does not repeat an uncertain action automatically. |
+
+Program/preview monitors remain visible. A `REQUEST TAKE` confirmation names the channel, source, current plan/output state, and resulting action. Do not enable it based only on UI role text or a local feed indicator; the station authority must enforce its separate authorization. The UI labels any result using actual Master Control/as-run evidence and never invents an on-air event.
+
+### Back Office — Oob information and reports
+
+Back Office presents read-only information shared by Oob and report receipts available to Downlink. Oob remains authoritative for its lineup/VCM/brand-slot and any report it generates. Back Office has two always-labeled tabs: `OOB MIRROR` and `REPORTS`.
+
+| Visible object | Permanent label | Click action / contents |
+| --- | --- | --- |
+| Oob connection card | `OOB CONNECTION` | Shows `CURRENT`, `STALE`, `UNREACHABLE`, `UNAUTHORIZED`, or `INCOMPLETE`; last successful observation; source revision; and a safe refresh/retry action where supported. |
+| Lineup board | `LINEUP / VCM` | Read-only channel and virtual-channel mapping from Oob with revision, observed time, and missing/conflicting mapping details. No carrier-plan editor or plant command is present. |
+| Brand-slot board | `BRAND SLOTS` | Read-only Oob brand-skin slot metadata and revision, distinct from each Downlink channel's branding. |
+| Report ledger | `REPORTS` | Period list of Oob-shared reports with report identity, reporting period, generated/received times, schema, receipt/parse state, and duplicate/conflict status. |
+| Report detail panel | `REPORT DETAIL` | Shows available aggregate PPV fee, per-package carriage, and churn results plus source period and file identities/digests. It does not expose subscriber rows or allow editing, billing writes, or acknowledgements back to Oob. |
+
+The current accepted Downlink seam includes the read-only Oob `lineup`, `vcm`, and `brand-skin/slot` mirror. The monthly Oob `upstream-report` described in the [Oob development sync](oob-dev-sync-2026-12-26.md) is outside the existing Downlink four-wire G0/v1 baseline; the [Console communication note](console-communication-needs.md) records its proposed field and receipt model. The sponsor-directed Back Office report screen is designed for that information, but the Downlink source and bilateral file/receipt contract must be brought into scope and reviewed before implementation. Until that source is enabled, show `REPORT FEED NOT CONFIGURED` with the scope/status link; do not fabricate rows or imply that a report was received. The screen design does not itself add a fifth wire, report parser, or Oob writeback.
+
+For the mirror, present source revision and observed time on each section. If lineup, VCM, or brand metadata disagree or were observed at different revisions, mark the mapping `INCOMPLETE` or `STALE` instead of presenting a false unified current view. For reports, distinguish `EXPECTED`, `NOT RECEIVED`, `PAIR INCOMPLETE`, `RECEIVED`, `PARSED`, `DUPLICATE`, `FAILED`, and `CONFLICT`. A receipt is Downlink-local metadata, not proof that Oob generated a current report and never a write acknowledgement.
 
 ### Downlink — racks and stream setup
 
@@ -121,7 +151,9 @@ Tabs across the top are always labeled `RUNDOWN`, `SCRIPTS`, and `GRAPHICS`. The
 1. **Build a show:** `Studio → Show Wall → Rundown → New Schedule Draft → validate media and bumper placements → review channel/revision → commit`.
 2. **Preview a camera or graphic:** `Studio → Stage → select camera/graphic → Send to Preview → Control Desk → confirm PREVIEW source`; Program remains unchanged.
 3. **Add a stream:** `Studio → Downlink → empty bay labeled ADD STREAM → choose channel → configure output binding → validate seam/profile → review → commit → inspect local output status`.
-4. **Investigate a problem:** select the channel from any room → `Alerts` or `Output Status` → inspect source, revision, timestamp, and evidence level → follow the listed recovery action.
+4. **Observe a take or reconcile output:** `Studio → Master Control → select channel → inspect plan/worker/as-run state → review evidence → request a separately authorized take or open RECONCILE`.
+5. **Review Oob information:** `Studio → Back Office → OOB MIRROR → inspect source revisions/freshness`; for a configured report feed, select `REPORTS → period → report detail` and review receipt state and aggregate values.
+6. **Investigate a problem:** select the channel from any room → `Alerts` or `Output Status` → inspect source, revision, timestamp, and evidence level → follow the listed recovery action.
 
 Each journey is available through the visible room object and the menu/toolbar. Room navigation never changes channel, schedule, or output state by itself.
 

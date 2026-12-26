@@ -1,6 +1,9 @@
 # Summary
 
 - [Downlink](README.md)
+- [Project constraints and home-lab experience](project-constraints.md)
+- [Research-derived feature backlog](product/research-derived-feature-backlog.md)
+- [Version 1 MVP roadmap and delivery cards](product/v1-mvp-roadmap.md)
 - [ADR-000 — Bootstrap and decision pattern](ADR-000-bootstrap.md)
 - [ADR-001 — Station runtime and feed continuity (proposed)](ADR-001-station-runtime.md)
 - [CI and delivery status](ci-and-delivery.md)
@@ -14,6 +17,7 @@
   - [How early-2000s television moved programs](research/early-2000s-tv-distribution-and-workflows.md)
   - [How software carried television to viewers](research/early-2000s-tv-software-stack.md)
   - [How early-2000s television moved through hardware](research/early-2000s-tv-hardware-chain.md)
+  - [Home-lab MPEG-2, DVB, and media pipeline](research/home-lab-mpeg2-dvb-and-media-pipeline.md)
 - [Architecture](architecture/README.md)
   - [Station-side seam contract](architecture/seam-contract.md)
   - [Downlink Console and Oob Console communication needs (proposed)](architecture/console-communication-needs.md)
@@ -21,6 +25,10 @@
   - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
   - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
+  - [Operator experience framework — future Oob/Downlink connection](architecture/operator-experience-framework.md)
+  - [Research-derived build sequence — architect handoff](architecture/research-derived-build-sequence.md)
+  - [Core design handoff: media, time, control, and output](architecture/core-design-handoff.md)
+  - [Oob dev architecture sync — 2026-12-26](architecture/oob-dev-sync-2026-12-26.md)
   - [Architecture sessions](architecture/sessions/README.md)
     - [001 — Station runtime and authority](architecture/sessions/001-station-runtime.md)
     - [002 — Program-feed continuity](architecture/sessions/002-feed-continuity.md)

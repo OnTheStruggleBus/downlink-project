@@ -2,7 +2,7 @@
 
 - **State:** Cross-repo design proposal for review; current [station-side seam contract](seam-contract.md) remains binding
 - **Source:** Oob accepted ADR-006 and accepted SD-only sentinel seam note at `ff8bcfc348460ff82645f9113dacf54235e3aad6`; Oob ADR-014 and ADR-015 remain proposed. Downlink [research](../research/2001-2005-hd-hardware.md) and [session 006](sessions/006-accepted-sd-seam.md) record the pending HD extension.
-- **Sponsor direction, 2026-12-11:** Support both SD and HD for a 2001–2005 closed lab; allow retired hardware adapters; Downlink station-program interruption, Oob cable-wide EAS plant behavior.
+- **Broader sponsor product direction, 2026-12-11:** Support both SD and HD for a 2001–2005 closed lab; allow retired hardware adapters; Downlink station-program interruption, Oob cable-wide EAS plant behavior. This proposal is post-MVP: current sponsor-authorized v1 targets SD only, and this line does not authorize HD implementation.
 - **Tracking:** Downlink [FEED-1](https://github.com/OnTheStruggleBus/downlink-project/issues/5), [SEAM-HD-1](https://github.com/OnTheStruggleBus/downlink-project/issues/27), and [QAM-1](https://github.com/OnTheStruggleBus/downlink-project/issues/24); Oob [input-shape bench](https://github.com/OnTheStruggleBus/oob-system/issues/175) and [HD ingest and clear-QAM path](https://github.com/OnTheStruggleBus/oob-system/issues/174).
 - **Adversarial correction:** [Session 004](sessions/004-adversarial-seam-recovery.md) defines the fail-fast PAT/PMT experiment, evidence matrix, and proposed HD/receiver proof split. It does not alter this proposal's status.
 

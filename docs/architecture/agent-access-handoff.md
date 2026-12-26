@@ -38,6 +38,8 @@ The agent product target is up to five channels. The access contract uses a rost
 
 ## Proposed AGENT-2 read surface
 
+The proposed resource and operation descriptions, shared result envelope, error behavior, and audit semantics are collected in [Station agent interface descriptions](agent-access-interface.md). That note closes the logical inventory for AGENT-1 while leaving wire version, transport, identity, authorization, and approval mechanism as explicit design holds.
+
 **Status:** Proposed architecture; implementation is held because the current workspace types are fixture values, not authoritative read models.
 
 Candidate MCP resources are `station://channels` (configured station roster), `station://channels/{channel_id}/state` (that channel's current plan and available as-run summary), and `station://library/items/{item_id}` (metadata and readiness only). A `list_channels` tool may enumerate the same roster for clients that need a tool interface. Draft/validate and commit tools are separate capabilities with approval bound to exact resources, channels, and base revisions; no MCP capability performs an immediate Master Control take. No template resource is included until template identity/version and persistence are defined. The adapter reads and mutates only through station-owned service boundaries; it does not read crate internals directly or call Oob write APIs.

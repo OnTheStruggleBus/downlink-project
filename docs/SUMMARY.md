@@ -25,6 +25,7 @@
   - [Channel templates and all-channel coverage — architect handoff](architecture/channel-template-handoff.md)
   - [Model Context Protocol station access — architect handoff](architecture/agent-access-handoff.md)
   - [Station agent interface descriptions](architecture/agent-access-interface.md)
+  - [Virtual studio Console experience brief](architecture/virtual-studio-console-experience.md)
   - [Proposed HD and hardware seam extension](architecture/hd-hardware-seam-proposal.md)
   - [Operator experience framework — future Oob/Downlink connection](architecture/operator-experience-framework.md)
   - [Research-derived build sequence — architect handoff](architecture/research-derived-build-sequence.md)
